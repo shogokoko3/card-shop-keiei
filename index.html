@@ -1,0 +1,1163 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#0d1017">
+<title>カードショップ経営記 〜40年の軌跡〜</title>
+<meta name="claude:search" content="カードショップの店長になって40年間お店を経営するシミュレーションゲームです。毎年、新作カードゲームをどれだけ仕入れるかを選び、流行を見極めながら店を大きくして、引退時の純資産と成績表を競います。世界・流行・登場タイトルは毎回自動で作られ、スマホでも遊べる暗い配色の画面です。経営シム、トレーディングカードショップ経営、店舗運営ゲーム。">
+<style>
+:root{--bg:#12151c;--panel:#1b2030;--panel2:#232a3d;--line:#33405c;--tx:#e8ecf5;--sub:#9aa6c0;--ac:#ffb84d;--good:#5fd38d;--bad:#ff6b6b;--blue:#4fc3f7}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--tx);font-family:"Segoe UI","Yu Gothic UI","Hiragino Sans",Meiryo,sans-serif;font-size:14px;line-height:1.5}
+button{font:inherit;cursor:pointer;border:1px solid var(--line);background:var(--panel2);color:var(--tx);border-radius:6px;padding:5px 10px}
+button:hover{border-color:var(--ac)}
+button:disabled{opacity:.4;cursor:not-allowed}
+button.pri{background:var(--ac);color:#201400;border-color:var(--ac);font-weight:700}
+button.sm{padding:2px 7px;font-size:12px}
+select,input{font:inherit;background:#0f1220;color:var(--tx);border:1px solid var(--line);border-radius:5px;padding:3px 5px}
+input[type=number]{width:80px;text-align:right}
+#top{position:sticky;top:0;z-index:5;background:#0d1017;border-bottom:1px solid var(--line);padding:8px 14px;display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center}
+#top .st{display:flex;flex-direction:column;min-width:70px}
+#top .st small{color:var(--sub);font-size:11px}
+#top .st b{font-size:15px}
+#top .sp{flex:1}
+#tabs{display:flex;gap:4px;padding:8px 14px 0;flex-wrap:wrap}
+#tabs button{border-radius:8px 8px 0 0;border-bottom:none;padding:7px 14px}
+#tabs button.on{background:var(--panel);border-color:var(--ac);color:var(--ac);font-weight:700}
+#main{padding:14px;background:var(--panel);margin:0 14px 30px;border:1px solid var(--line);border-radius:0 8px 8px 8px;min-height:60vh}
+table{border-collapse:collapse;width:100%}
+th,td{padding:6px 8px;border-bottom:1px solid var(--line);text-align:left;vertical-align:middle}
+th{color:var(--sub);font-weight:600;font-size:12px;white-space:nowrap}
+td.r,th.r{text-align:right}
+.badge{display:inline-block;font-size:11px;padding:0 6px;border-radius:9px;margin-left:4px;border:1px solid}
+.b-new{color:var(--ac);border-color:var(--ac)}.b-lim{color:var(--bad);border-color:var(--bad)}.b-os{color:var(--blue);border-color:var(--blue)}.b-end{color:var(--sub);border-color:var(--sub)}.b-re{color:var(--good);border-color:var(--good)}
+.good{color:var(--good)}.bad{color:var(--bad)}.sub{color:var(--sub)}.ac{color:var(--ac)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:12px}
+.card{background:var(--panel2);border:1px solid var(--line);border-radius:8px;padding:12px}
+.card h3{margin:0 0 6px;font-size:15px}
+h2{font-size:16px;margin:18px 0 8px;border-left:4px solid var(--ac);padding-left:8px}
+h2:first-child{margin-top:0}
+a.t{color:var(--tx);text-decoration:underline dotted;cursor:pointer;font-weight:600}
+#modal{position:fixed;inset:0;background:rgba(0,0,0,.65);display:none;z-index:20;align-items:flex-start;justify-content:center;overflow:auto;padding:30px 10px}
+#modal.on{display:flex}
+#modal .box{background:var(--panel);border:1px solid var(--ac);border-radius:10px;padding:18px;max-width:760px;width:100%}
+.kv{display:grid;grid-template-columns:130px 1fr;gap:4px 10px}
+.kv div:nth-child(odd){color:var(--sub)}
+.stars{color:var(--ac);letter-spacing:1px}
+.tip{background:#2a2414;border:1px solid #6b5520;border-radius:6px;padding:6px 10px;margin:5px 0}
+.news{padding:3px 0;border-bottom:1px dashed var(--line)}
+.title-screen{max-width:720px;margin:6vh auto;text-align:center}
+.title-screen h1{font-size:32px;margin-bottom:4px;color:var(--ac)}
+.pl td{padding:3px 8px}.pl tr.tot td{font-weight:700;border-top:2px solid var(--line)}
+.seg{display:inline-flex}.seg button{border-radius:0;margin-left:-1px;padding:6px 12px}.seg button:first-child{border-radius:6px 0 0 6px}.seg button:last-child{border-radius:0 6px 6px 0}.seg button.on{background:var(--ac);color:#201400;border-color:var(--ac);font-weight:700}
+.erow{display:grid;grid-template-columns:minmax(150px,1.1fr) minmax(130px,1fr) minmax(200px,2fr) auto;gap:10px;align-items:center;padding:10px 4px;border-bottom:1px solid var(--line)}
+@media(max-width:820px){.erow{grid-template-columns:1fr 1fr}}
+.say{background:#1a2438;border-radius:8px;padding:6px 10px;font-size:13px}
+.origin{cursor:pointer;text-align:left}.origin.sel{border-color:var(--ac);box-shadow:0 0 0 2px var(--ac) inset}
+.term{border-bottom:1px dotted var(--sub);cursor:help;position:relative}
+.term:hover::after{content:attr(data-tip);position:absolute;left:0;top:135%;z-index:60;width:290px;background:#05070c;color:#fff;border:1px solid var(--ac);border-radius:6px;padding:8px 10px;font-size:12px;font-weight:400;line-height:1.6;white-space:normal;text-align:left;box-shadow:0 4px 14px rgba(0,0,0,.6)}
+.bar{height:8px;background:#0f1220;border-radius:4px;overflow:hidden}.bar i{display:block;height:100%;background:var(--ac)}
+#dlg{position:fixed;inset:0;background:rgba(0,0,0,.7);z-index:80;display:none;align-items:center;justify-content:center;padding:16px}
+#dlg .box{background:var(--panel);border:1px solid var(--ac);border-radius:10px;padding:16px;max-width:460px;width:100%}
+#dlg p{white-space:pre-line;margin:0 0 14px}
+.actions{display:flex;gap:8px;align-items:center}
+#tipbox{position:fixed;left:10px;right:10px;bottom:76px;z-index:70;max-width:520px;margin:auto;background:#05070c;color:#fff;border:1px solid var(--ac);border-radius:8px;padding:10px 12px;font-size:14px;line-height:1.6;display:none;box-shadow:0 4px 14px rgba(0,0,0,.6)}
+/* タッチ端末ではホバーの吹き出しを使わず、タップで画面下に解説を出す */
+@media(hover:none){.term:hover::after{display:none}}
+/* ---- スマホ（幅700px以下） ---- */
+@media(max-width:700px){
+ body{font-size:15px;padding-bottom:72px;-webkit-text-size-adjust:100%}
+ button{min-height:40px;padding:8px 12px}
+ button.sm{min-height:34px;padding:5px 10px;font-size:13px}
+ select,input{font-size:16px;min-height:38px;max-width:100%}
+ #top{position:static;padding:8px 10px;gap:6px 14px}
+ #top .st{min-width:0}
+ #top .sp{display:none}
+ #top .st b{font-size:14px}
+ /* 進行ボタンは画面の下に固定して、親指で押しやすくする */
+ .actions{position:fixed;left:0;right:0;bottom:0;z-index:15;background:#0d1017;border-top:1px solid var(--line);padding:8px 10px}
+ .actions button{flex:1;min-height:48px;font-size:15px}
+ .actions button.pri{flex:2}
+ #tabs{padding:8px 10px 0;flex-wrap:nowrap;overflow-x:auto;-webkit-overflow-scrolling:touch}
+ #tabs button{white-space:nowrap;flex:0 0 auto;padding:8px 12px}
+ #main{margin:0 6px 20px;padding:10px;border-radius:0 0 8px 8px}
+ .grid{grid-template-columns:minmax(0,1fr)}
+ #main table,#mbox table,.title-screen table{display:block;overflow-x:auto;white-space:nowrap;-webkit-overflow-scrolling:touch}
+ #main table.pl,#mbox table.pl{display:table;white-space:normal;max-width:100%!important}
+ #main div,#mbox div{min-width:0;max-width:100%}
+ .erow{grid-template-columns:1fr;gap:6px;padding:12px 2px}
+ .erow>div:last-child{text-align:left!important}
+ .seg{display:flex;width:100%}
+ .seg button{flex:1;padding:10px 2px;font-size:14px}
+ #modal{padding:8px 6px 80px}
+ #modal .box{padding:12px}
+ .kv{grid-template-columns:100px 1fr}
+ .title-screen{margin:16px 10px}
+ .title-screen h1{font-size:26px}
+ h2{font-size:15px}
+}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<div id="modal"><div class="box" id="mbox"></div></div>
+<script>
+'use strict';
+/* ================= 基本ユーティリティ ================= */
+const BASE=30, QN=160, MAN=10000, SAVE='cardshop40_save_v2', BEST='cardshop40_best';
+const R=(a,b)=>a+Math.random()*(b-a), RI=(a,b)=>Math.floor(R(a,b+1)), pick=a=>a[Math.floor(Math.random()*a.length)];
+const clamp=(x,a,b)=>Math.max(a,Math.min(b,x));
+const gauss=()=>{let s=0;for(let i=0;i<6;i++)s+=Math.random();return (s-3)/0.707};
+const $=id=>document.getElementById(id);
+function yen(v){const s=v<0?'-':'';v=Math.abs(v);if(v>=1e8)return s+(v/1e8).toFixed(2)+'億円';return s+Math.round(v/MAN).toLocaleString()+'万円'}
+function col(v){return v<0?'bad':'good'}
+const stars=(n,m=5)=>'<span class="stars">'+'★'.repeat(n)+'<span class="sub">'+'☆'.repeat(m-n)+'</span></span>';
+const SEAS=[0.95,0.9,1,1.2], QL=['1〜3月','4〜6月','7〜9月','10〜12月'];
+
+/* ================= マスターデータ ================= */
+const LV=[
+ {name:'小さな路面店',rent:40,req:1,cap:1800,area:1,af:1,alloc:1,cost:0},
+ {name:'中型店',rent:110,req:3,cap:5000,area:1.9,af:1.3,alloc:2,cost:900},
+ {name:'大型店',rent:280,req:7,cap:12000,area:3.4,af:1.7,alloc:4,cost:3500},
+ {name:'旗艦店',rent:650,req:14,cap:30000,area:6,af:2.2,alloc:8,cost:12000}];
+const INV={
+ duel:{n:'デュエルスペース',max:3,cost:[150,400,1000],d:'対戦席を設置。集客力+15%/Lv、評判も上がる。維持費5万円/Lv'},
+ singles:{n:'シングルカード売場',max:3,cost:[200,600,1500],d:'バラ売り・買取。箱の販売数に連動して粗利が上乗せされる。収集性の高いタイトルほど儲かる'},
+ research:{n:'市場調査',max:3,cost:[80,300,900],d:'先行レビューの誤差が小さくなる。Lv2でアナリストの一言、Lv3で寿命予測が見える'},
+ training:{n:'スタッフ研修',max:3,cost:[100,300,800],d:'接客力アップ。集客力+6%/Lv、評判も上がる'},
+ online:{n:'通販サイト(EC)',max:2,cost:[500,2500],d:'商圏の外にも販売できる。値段に敏感な客が多い。Lv2は物流倉庫で販売力3倍'},
+ overseas:{n:'海外販売',max:2,cost:[1200,15000],d:'海外で人気のタイトルを輸出。円安ほど儲かる。Lv2は海外拠点で販売力4倍（通販サイトが必要）'}};
+const UPKEEP={online:[0,25,120],overseas:[0,30,400],research:[0,5,15,40]};
+const PM=[{n:'特価 -15%',m:0.85,rep:8},{n:'定価',m:1,rep:2},{n:'強気 +15%',m:1.15,rep:-6},{n:'プレ値 +40%',m:1.4,rep:-15}];
+const ADS=[0,20,50,100,300,1000];
+const NB=['クロニクル','ウォーズ','バトラーズ','サーガ','レギオン','フロンティア','コード','ゲート','アリーナ','タクティクス','コレクション','オデッセイ','リンク','ブレイカーズ','カーニバル','ストライク','レクイエム','パレード','ロワイヤル','エクリプス'];
+const MECH=['マナを毎ターン貯めて大型ユニットを出す','3つのレーンを奪い合う','山札がそのままライフになる','カードを重ねて進化させる','手札ゼロから逆転できる必殺システム','2人協力でボスを倒すモードがある','サイコロと組み合わせて戦う','場のカードを合体させる','相手のターンにも割り込める駆け引き','コストなしでテンポよく展開できる','陣地を広げて得点を競う','カードの向きで能力が変わる'];
+const TARGET=['小学生・ファミリー向け','ライト層向け','中高生〜大人向け','コアゲーマー向け','競技志向の上級者向け'];
+const DIFFT=['ルールは5分で覚えられる','初心者でも1試合で理解できる','標準的な複雑さ','覚えることが多く慣れが必要','ルールブック60ページの超重量級'];
+const TIERS=['C','U','R','SR','UR','SEC','箔押しサイン','シリアルナンバー入り'];
+const RATES=[[0.5,'2箱に1枚'],[0.33,'3箱に1枚'],[0.25,'4箱に1枚'],[0.125,'8箱に1枚'],[0.083,'1カートン(12箱)に1枚'],[0.042,'2カートンに1枚'],[0.02,'50箱に1枚'],[0.01,'100箱に1枚'],[0.005,'200箱に1枚']];
+const RNAME=['カードの森','トレカ王国','ホビー百番街','デッキ工房ミナト','カード堂本舗','レアハンター','対戦広場エース','カードラボ駅前','ドロー亭'];
+
+const GENRES={'ファンタジー':['星霊','幻獣','魔導','精霊','竜騎','神話','王国','宝石'],'SF・メカ':['機甲','サイバー','ネオ','銀河','蒸気','クロノ','雷鳴'],'和風':['戦国','妖怪','忍','百鬼','月下','侍魂'],'かわいい系':['もふもふ','学園','料理','虹色','ルミナス','おばけ'],'ダーク':['アビス','廃墟','異界','紅蓮','怪盗','時計塔'],'冒険・自然':['昆虫','恐竜','深海','砂漠','氷雪','蒼穹','海賊','古代','錬金']};
+// ワールドの特徴（各組からどちらか一方。1ゲームにつき3組が選ばれる）
+const TRAITS=[
+ [{n:'コレクター天国',d:'レアカード集めが過熱しやすく、収集性の高いタイトルが伸びる',k:'collK',v:1.4},{n:'遊び重視の土地柄',d:'カードは遊ぶもの。レア頼みのタイトルは伸びにくい',k:'collK',v:0.7}],
+ [{n:'キッズ王国',d:'子どもが多く、ルールが簡単なゲームほど広まる',k:'aud',v:-1},{n:'競技の聖地',d:'大会文化が根付き、難しいゲームでも人気が出る',k:'aud',v:1}],
+ [{n:'海外かぶれ',d:'海外発のゲームが多く上陸し、受け入れられやすい',k:'os',v:1},{n:'国産びいき',d:'海外発のゲームは少なく、当たりにくい',k:'os',v:-1}],
+ [{n:'ネット先進地域',d:'通販で買う人が多い',k:'onlineK',v:1.6},{n:'対面主義',d:'店で買う人が多く、通販は伸びにくい',k:'onlineK',v:0.6}],
+ [{n:'荒波経済',d:'好況と不況の波が大きい',k:'econAmp',v:0.18},{n:'安定経済',d:'景気の波が穏やか',k:'econAmp',v:0.05}],
+ [{n:'激戦区',d:'ライバル店が手強い',k:'rivalK',v:1.3},{n:'のどかな商圏',d:'ライバル店がおとなしい',k:'rivalK',v:0.75}],
+ [{n:'円安基調',d:'円安になりやすく、海外への輸出が儲かる',k:'fxC',v:155},{n:'円高基調',d:'円高になりやすく、輸出は儲けにくい',k:'fxC',v:105}],
+ [{n:'新作ラッシュ',d:'新しいカードゲームが次々に出る',k:'newRate',v:0.6},{n:'寡占市場',d:'新作は少なく、定番が長く居座る',k:'newRate',v:0.3}]];
+// 開業までの経歴（全員20歳で開業）
+// f:開店時の状態 / g:強み / w:弱み / m:ゲーム中ずっと効く補正 / a:開店時の初期設定
+const ORIGINS=[
+ {n:'叩き上げの元バイト',s:'高校卒業後、地元のカードショップで2年間バイト。貯めたお金と現場で鍛えた目利きを武器に、20歳で独立した。',
+  f:'資金350万円／評判 高め',
+  g:['現場の目利き：新作の先行レビューの誤差が1段階小さい','問屋の顔なじみ：品薄タイトルの仕入れ上限が1.5倍'],
+  w:['ネットは苦手：通販サイト・海外販売の投資額が3割増し'],
+  m:{rev:1,alloc:1.5,netInv:1.3},a:S=>{S.cash=350*MAN;S.rep=42}},
+ {n:'大学生起業家',s:'大学に通いながらバイトと動画配信で資金を貯め、在学中に開業。ネットには強いが、店の現場は初めて。',
+  f:'資金450万円／通販サイトLv1を所有／評判 低め',
+  g:['ネットネイティブ：通販の売れ行きが1.4倍','SNS発信が得意：広告の効果が1.3倍'],
+  w:['学業と両立：卒業までの最初の2年間は、店に立てる時間が短く販売上限が2割少ない'],
+  m:{online:1.4,ad:1.3,student:1},a:S=>{S.cash=450*MAN;S.rep=22;S.online=1;S.staff=2;S.asset+=300*MAN}},
+ {n:'おもちゃ屋の2代目',s:'祖父の代から続く商店街のおもちゃ屋を20歳で継ぎ、カードショップに改装した。常連さんはいるが、古い在庫と借金も一緒に引き継いだ。',
+  f:'資金200万円・借金300万円／評判 高め／売れ残り在庫つき',
+  g:['自前の物件：本店の家賃が半額','地元の信頼：評判が上がりやすく、下がりにくい'],
+  w:['古い建物：本店の拡張費用が25%増し'],
+  m:{rep:8,upCost:1.25},a:S=>{S.cash=200*MAN;S.loan=300*MAN;S.rep=48;S.rentK=0.5;S.titles[2].stock+=400}},
+ {n:'元・大会プレイヤー',s:'10代で全国大会の常連だった元プレイヤー。賞金と知名度を元手に、対戦できる店を開いた。',
+  f:'資金300万円／デュエルスペースLv1・スタッフ研修Lv1を所有',
+  g:['大会の顔：デュエルスペースの集客効果が約1.7倍','競技勢に強い：難易度★4以上のタイトルが2割多く売れる'],
+  w:['ライト層に疎い：難易度★2以下のタイトルは1割売れにくい'],
+  m:{duel:0.25,hard:1},a:S=>{S.cash=300*MAN;S.rep=36;S.duel=1;S.training=1;S.asset+=150*MAN}},
+ {n:'帰国子女の目利き',s:'海外で育ち、向こうのカードゲーム事情に詳しい。帰国後にバイトで資金を貯め、20歳で開業した。',
+  f:'資金400万円／評判 やや低め',
+  g:['海外の人脈：海外販売の投資額が半額、海外での売値が2割高い','本場の目：海外発タイトルの「日本との相性」が見える'],
+  w:['地元にコネなし：国産タイトルの品薄時の仕入れ上限が2割少ない'],
+  m:{osInv:0.5,osRev:1.2,allocJP:0.8},a:S=>{S.cash=400*MAN;S.rep=26;S.osHalf=true}},
+ {n:'出資を受けた若社長',s:'高校生ビジネスコンテストで優勝し、投資家から資金を借りて開業。お金はあるが、返済のプレッシャーも大きい。',
+  f:'資金1,500万円・借金1,200万円／評判 低め',
+  g:['投資家の後ろ盾：銀行の借入枠が1,200万円多い','事業計画が得意：支店の出店費用が2割引き'],
+  w:['投資家への配当：黒字の年は利益の10%を配当として支払う'],
+  m:{brCost:0.8,div:0.1},a:S=>{S.cash=1500*MAN;S.loan=1200*MAN;S.loanBase=1200*MAN;S.rep=20}},
+ {n:'フリマ売買あがり',s:'高校時代からフリマアプリでカードを売買して資金を作った。相場観はあるが、店としての信用はこれから。',
+  f:'資金500万円／シングルカード売場Lv1を所有／評判 低い',
+  g:['相場師：シングルカードの利益が1.5倍','売り抜け上手：在庫処分でも仕入れ値の50%で売れ、絶版品は3割高く売れる'],
+  w:['転売屋のイメージ：評判が上がりにくい'],
+  m:{singles:1.5,liq:0.5,vint:1.3,rep:-6},a:S=>{S.cash=500*MAN;S.rep=14;S.singles=1;S.asset+=150*MAN}},
+ {n:'貯金ゼロからの挑戦（上級者向け）',s:'バイト代はほとんどカードに消えた。それでも夢をあきらめきれず、わずかな資金で小さな店を開いた。',
+  f:'資金150万円／開店時の在庫が少ない',
+  g:['節約の鬼：人件費が15%安く、その他の経費が半分'],
+  w:['元手がない：開店直後はとにかくお金が足りない'],
+  m:{wage:0.85,other:0.5},a:S=>{S.cash=150*MAN;S.titles.forEach(x=>x.stock=Math.round(x.stock/3))}}];
+const M=()=>ORIGINS[S.origin].m;
+function traitHtml(o){return `<div style="font-size:12px;margin-top:6px">${o.g.map(s=>`<div class="good">＋ ${s}</div>`).join('')}${o.w.map(s=>`<div class="bad">− ${s}</div>`).join('')}</div>`}
+function mkWorld(){
+ const W={collK:1,aud:0,osShare:0.28,osFit:0,onlineK:1,econAmp:0.1,boomAmp:R(0.15,0.3),rivalK:1,fxC:130,newRate:0.42,traits:[]};
+ TRAITS.slice().sort(()=>Math.random()-.5).slice(0,3).forEach(g=>{const tr=pick(g);W.traits.push({n:tr.n,d:tr.d});
+  if(tr.k==='os'){W.osShare=tr.v>0?0.5:0.12;W.osFit=tr.v>0?0.2:-0.15}else W[tr.k]=tr.v});
+ W.town=pick(['桜','星','港','緑','朝日','若葉','風見','月','虹','青葉','白鷺','琥珀'])+pick(['ヶ丘','台','町','浜','野','川'])+'市';
+ // ジャンルごとの流行の波（世界ごとに強さ・周期・タイミングが違う）
+ W.genres=Object.keys(GENRES).map(n=>({n,base:R(0.75,1.25),amp:R(0.15,0.4),per:R(24,64),ph:R(0,6.28)}));
+ // メーカーも毎回ちがう
+ const sh=a=>a.slice().sort(()=>Math.random()-.5);
+ const pa=sh(['ホシゾラ','ブレイブ','ネビュラ','カナリア','ミラージュ','トリノコ','ツキミ','ガレージ','アカツキ','コハク','シグナル','ポラリス','ハチドリ','ミカヅキ','ライデン','オリーブ']);
+ const pb=['玩具','ワークス','ゲームズ','堂','社','企画','出版','工房','エンタメ'];
+ W.pubs=sh([5,4,4,3,3,2,2,1]).map((rep,i)=>({name:pa[i]+pick(pb),rep}));
+ const oa=sh(['Ironleaf','Nova','Blue Harbor','Redwood','Starlane','Copperfox']);
+ [4,3,2].forEach((rep,i)=>W.pubs.push({name:oa[i]+pick([' Games',' Tabletop',' Studio']),rep,os:1}));
+ return W;
+}
+function gt(g,t){const o=S.W.genres.find(v=>v.n===g);return o?clamp(o.base+o.amp*Math.sin(t/o.per*6.28+o.ph),0.45,1.7):1}
+function genreRank(){return S.W.genres.map(o=>({n:o.n,v:gt(o.n,S.t),d:gt(o.n,S.t)-gt(o.n,S.t-2)})).sort((a,b)=>b.v-a.v)}
+function genreHtml(){return genreRank().map((g,i)=>`<span style="margin-right:14px;white-space:nowrap">${i+1}位 <b class="${g.v>1.12?'ac':g.v<0.88?'sub':''}">${g.n}</b> ${g.d>0.03?'<span class="good">▲</span>':g.d<-0.03?'<span class="bad">▼</span>':'<span class="sub">→</span>'}</span>`).join(' ')}
+
+let S=null, tab='shop', selO=0, selE=true, selS=4, selN='カードショップ';
+
+/* ================= カードゲーム自動生成 ================= */
+function mkTitle(o={}){
+ const os=!!o.os;
+ const pub=pick(S.pubs.filter(p=>!!p.os===os));
+ const diff=o.diff||RI(1,5);
+ const gp=o.gp??clamp(0.5+gauss()*0.24+(pub.rep-3)*0.04,0.05,1);
+ const art=o.art??clamp(0.55+gauss()*0.2,0.1,1);
+ const sup=o.sup??clamp(pub.rep/5*0.8+R(0,0.25)+gauss()*0.08,0.1,1);
+ const q=clamp(0.5*gp+0.2*art+0.3*sup,0,1);
+ const nt=RI(4,8), rate=pick(RATES);
+ const coll=clamp((0.09*(nt-4)+0.13*(-Math.log10(rate[0]))+0.2*art)*S.W.collK,0.05,0.95);
+ const ip=Math.random()<0.2;
+ const h0=o.h0??clamp(0.1+pub.rep*0.06+R(0,0.4)+(ip?0.3:0)+0.3*(q-0.55),0.02,1);
+ const aud=[1,1.05,1,0.85,0.7][diff-1]*(1+S.W.aud*(diff-3)*0.12);
+ const depth=clamp(0.15+0.13*diff+gauss()*0.12,0.1,1);
+ const cost=Math.round(R(3000,5500)*S.infl/100)*100;
+ const genre=o.genre||pick(Object.keys(GENRES));let name;do{name=pick(GENRES[genre])+pick(NB)}while(S.titles.some(x=>x.name===name));
+ const x={id:S.nid++,name,genre,pub:pub.name,pubRep:pub.rep,os,diff,gp,art,sup,q,nt,rate,coll,ip,h0,depth,
+  peak:100*q*q*aud*R(0.8,1.25),life:Math.round(3+45*depth*sup*q/0.6),decay:0.06+0.12*(1-sup)+0.1*coll,speed:0.25+0.12*(5-diff),
+  cost,msrp:Math.round(cost/0.72/100)*100,mech:pick(MECH),revNoise:gauss(),
+  fitJP:os?R(0.3,1.3)+S.W.osFit:1,fitOS:os?1:R(0.4,1.4),osStart:null,jpAt:null,
+  status:'pre',jpAge:-1,pop:0,popO:0,hist:[],histO:[],shock:0,reprint:0,low:0,peakPop:0,endedT:null,
+  stock:0,avgCost:cost,order:0,pm:1,osMode:0,loyal:0,lastDemand:0,lastSold:0};
+ return x;
+}
+function popCalc(x,age,fit,jp){
+ const org=x.peak*fit*gt(x.genre,S.t)*(1-Math.exp(-x.speed*(age+0.5)))*(age>x.life?Math.exp(-x.decay*(age-x.life)):1);
+ const hy=75*x.h0*(1+0.4*x.coll)*Math.pow(0.6,age);
+ return clamp(org+hy+(jp?x.shock:0)+gauss()*1.5,0,100);
+}
+function revLv(){return Math.min(3,S.research+(M().rev||0)+(star('eye')?1:0))}
+function reviewOf(x){const sg=[16,10,6,3][revLv()];return clamp(Math.round(x.q*100+x.revNoise*sg),1,99)}
+function analyst(x){
+ const hy=75*x.h0*(1+0.4*x.coll), pk=x.peak*x.fitJP;
+ if(hy>pk+18)return '話題先行の気配。発売直後がピークになる恐れあり。';
+ if(pk>50&&x.h0<0.45)return '地味だが中身は本物。口コミでじわじわ伸びる可能性。';
+ if(x.coll>0.55&&x.q<0.5)return '高額レア頼み。投機マネーが抜けると急落しやすい。';
+ if(pk>55)return '中身・話題ともに強い。大型タイトルになりうる。';
+ if(x.life>28)return '派手さはないが、長く遊ばれそうな設計。';
+ if(pk<20)return '固定ファン向けの小粒なタイトルに留まりそう。';
+ return '可もなく不可もなく。メーカーの運営次第。';
+}
+function desc(x){return `${x.ip?'人気アニメとのコラボ作品。':''}${x.mech}のが特徴の${TARGET[x.diff-1]}カードゲーム。${DIFFT[x.diff-1]}。`}
+
+/* ================= ゲーム開始 ================= */
+function newGame(shop,oi,easy,step){
+ S={shop:shop||'カードショップ',W:mkWorld(),origin:oi|0,easy:easy!==false,step:step||4,t:0,cash:500*MAN,loan:0,rate:0.03,rep:30,lv:0,branches:0,staff:1,ad:0,
+  duel:0,singles:0,research:0,training:0,online:0,overseas:0,asset:300*MAN,
+  econ:1,boom:1,fx:130,phi:R(0,6.28),phi2:R(0,6.28),recess:0,boomShock:0,tariff:0,infl:1,
+  titles:[],rivals:[],news:[],hist:[],pl:null,yearPL:0,lossCarry:0,years:[],offer:null,nid:1,over:false,
+  q:{liqRev:0,liqCogs:0},chainT:RI(20,40),cumProfit:0};
+ S.pubs=S.W.pubs;S.fx=S.W.fxC;
+ const rn=RNAME.slice().sort(()=>Math.random()-.5);
+ S.rivals.push({name:rn[0],type:'老舗',str:38,alive:true,war:0},{name:rn[1],type:'安売り',str:30,alive:true,war:0});
+ S.rn=rn.slice(2);S.rivals.forEach(r=>r.str*=S.W.rivalK);
+ // 既存タイトル3本（定番・中堅・下り坂）
+ [[{gp:R(.68,.85),art:R(.55,.8),sup:R(.7,.9),h0:.5,diff:RI(2,4)},RI(6,14)],[{gp:R(.5,.68),art:R(.45,.7),sup:R(.45,.65),h0:.4,diff:RI(1,4)},RI(3,8)],[{gp:R(.35,.5),art:.5,sup:R(.25,.45),h0:.7,diff:RI(1,2)},RI(5,8)]].forEach(([o,age])=>{
+  const x=mkTitle(o);x.status='active';
+  for(let a=0;a<=age;a++){x.jpAge=a;x.pop=popCalc(x,a,1,true);x.hist.push(x.pop);x.peakPop=Math.max(x.peakPop,x.pop)}
+  x.loyal=2;S.titles.push(x);
+ });
+ // 開店時の在庫（前期需要の目安の3割）
+ S.titles.forEach(x=>{x.lastDemand=Math.round(BASE*x.pop*share()/10)*10;x.stock=Math.round(x.lastDemand*0.3/10)*10});
+ S.titles.push(mkTitle());
+ ORIGINS[S.origin].a(S);
+ S.stars=[];S.concept=0;S.cands=mkCands();newMission();
+ addNews(`${S.W.town}に「${S.shop}」開店！ ${yen(S.cash)}を元手に、20歳の店長の挑戦が始まります。`);
+ tab='shop';save();render();
+ intro();
+}
+function addNews(s,cls=''){S.news.unshift({t:S.t,s,cls});if(S.news.length>300)S.news.pop()}
+function save(){try{localStorage.setItem(SAVE,JSON.stringify(S))}catch(e){}}
+function load(){try{const d=lsGet(SAVE);if(d){S=JSON.parse(d);return true}}catch(e){}return false}
+
+/* ================= 計算 ================= */
+const T=id=>S.titles.find(x=>x.id===id);
+function reqStaff(){return LV[S.lv].req+4*S.branches+[0,1,3][S.online]+[0,1,5][S.overseas]}
+function areaMult(){return LV[S.lv].area+1.0*S.branches}
+function capacity(){const sv=clamp(S.staff/reqStaff(),0.3,1);return Math.round((LV[S.lv].cap+5000*S.branches)*sv*(S.capK||1)*((M().student&&S.t<8)||S.t<(S.side||0)?0.8:1))}
+function attract(){const sv=clamp(S.staff/reqStaff(),0.3,1.1);const adF=1+0.22*(M().ad||1)*Math.log2(1+S.ad/(20*MAN));
+ return (10+S.rep)*LV[S.lv].af*(1+((M().duel||0.15)+(S.concept===2?0.05:0)+(star('judge')?0.05:0))*S.duel)*adF*(0.4+0.6*sv)*(1+0.06*S.training)*(S.buzz>0?1.25:1)}
+function rivalSum(){return S.rivals.filter(r=>r.alive).reduce((s,r)=>s+r.str*(r.war>0?1.3:1),0)*Math.pow(areaMult(),0.75)}
+function share(){const A=attract();return A/(A+rivalSum())}
+function refPrice(x){let m=1;if(x.pop>60&&!x.reprint)m=1+(x.pop-60)/40*0.6*(0.5+x.coll);if(x.pop<15&&x.jpAge>2)m=0.8;return x.msrp*m}
+function allocOf(x){
+ const hot=(x.status==='active'&&x.pop>=55&&!x.reprint)||(x.status==='pre'&&x.h0>=0.7);
+ if(!hot)return Infinity;
+ return Math.round((300+250*x.loyal)*LV[S.lv].alloc*(1+0.5*S.branches)*(M().alloc||1)*(star('buyer')?1.3:1)*(x.os?1:(M().allocJP||1)));
+}
+function estInit(x){return Math.round(BASE*75*x.h0*(1+0.4*x.coll)*areaMult()*share()*(S.pl?S.pl.capF:1)/10)*10}
+function orderCost(){return S.titles.reduce((s,x)=>s+x.order*x.cost,0)}
+function vintage(x){const legacy=Math.pow(x.peakPop/100,1.5)*(0.4+x.coll);const yrs=(S.t-x.endedT)/4;return Math.round(x.cost*(0.15+legacy*(1.2+0.25*yrs))*(M().vint||1)/10)*10}
+function stockValue(x){if(!x.stock)return 0;if(x.status==='ended')return x.stock*vintage(x);
+ const mv=x.status==='pre'||x.pop>=15?x.avgCost:x.avgCost*(0.3+x.pop/15*0.7);return x.stock*mv}
+function invValue(){return S.titles.reduce((s,x)=>s+stockValue(x),0)}
+function netWorth(){return S.cash+invValue()+S.asset-S.loan}
+function loanLimit(){const tr=S.hist.slice(-4).reduce((s,h)=>s+h.ord,0);const rv=S.hist.slice(-4).reduce((s,h)=>s+h.rev,0)/4; // 売上規模に応じた運転資金枠
+ return Math.round(((S.loanBase||0)+500*MAN+S.asset*0.6+Math.max(0,tr)*2+rv*0.5)/MAN)*MAN}
+function rankOf(v){return v<0?'債務超過…':v<5e7?'町の小さなカード屋':v<2e8?'地元の人気店':v<1e9?'地域一番店':v<3e9?'全国区チェーン':'伝説のカード王'}
+
+/* ================= ターン進行 ================= */
+function quarter(silent){
+ if(S.over)return;
+ applyEasy();autoFinance();autoStaff();
+ // 割当上限
+ S.titles.forEach(x=>{x.order=Math.max(0,Math.min(Math.floor(x.order||0),allocOf(x)));if(x.status==='ended'||x.status==='os')x.order=0});
+ const oc=orderCost();
+ if(oc>S.cash){if(!silent)say(`仕入れ代金 ${yen(oc)} に対して現金が ${yen(S.cash)} しかありません。\n発注を減らすか、「店舗・投資」タブで借入をしてください。`);return false}
+ const newsMark=S.news.length;
+ // 1. 仕入れ
+ S.titles.forEach(x=>{if(x.order>0){x.avgCost=(x.avgCost*x.stock+x.cost*x.order)/(x.stock+x.order);x.stock+=x.order}});
+ S.cash-=oc;
+ // 2. 人気の変動（発売・加齢）
+ S.titles.forEach(x=>{
+  if(x.osStart!=null&&S.t>=x.osStart&&x.status!=='ended'){x.popO=popCalc(x,S.t-x.osStart,x.fitOS,false);x.histO.push(x.popO)}
+  if(x.status==='pre'){x.dec={c:decCat(x),hy:Math.round(x.h0*100),rv:reviewOf(x)};x.status='active';x.jpAge=0;x.launchT=S.t;
+   if(!x.os&&x.q*x.art>0.3&&Math.random()<0.6)x.osStart=S.t+RI(3,8)}
+  else if(x.status==='active')x.jpAge++;
+  if(x.status==='active'){x.pop=popCalc(x,x.jpAge,x.fitJP,true);x.hist.push(x.pop);x.peakPop=Math.max(x.peakPop,x.pop);x.shock*=0.75;if(x.reprint>0)x.reprint--}
+ });
+ // 3. 販売
+ const qi=S.t%4, env=S.econ*S.boom*SEAS[qi], sh=share(), area=areaMult(), cap=capacity(), year=S.t/4;
+ const act=S.titles.filter(x=>x.status==='active');
+ let dSum=0;
+ act.forEach(x=>{
+  const price=x.msrp*PM[x.pm].m, ref=refPrice(x), cm=(1+0.5*x.coll*x.pop/100)*(M().hard?(x.diff>=4?1.2:x.diff<=2?0.9:1):1)*conceptK(x)*(x.tour>0?1.15:1);
+  x._price=price;
+  x._ds=(x.excl>0?1.3:1)*BASE*x.pop*area*sh*env*cm*clamp(Math.pow(ref/price,3.5),0,2.5);
+  x._do=S.online?(M().online||1)*(star('net')?1.25:1)*S.W.onlineK*BASE*x.pop*[0,1,3][S.online]*(0.4+0.04*year)*0.18*env*cm*(0.5+S.rep/100)*clamp(Math.pow(ref/price,4.5),0,3):0;
+  x._dx=(S.overseas&&x.osMode&&x.popO>0)?BASE*x.popO*[0,1,4][S.overseas]*0.3*S.boom*(1+0.5*x.coll*x.popO/100):0;
+  dSum+=Math.min(x._ds,x.stock);
+ });
+ const capF=dSum>cap?cap/dSum:1;
+ const pl={store:0,online:0,os:0,singles:0,cogs:0,boxes:0,demand:0,unmet:0,capF,share:sh,top:[]};
+ let repPrice=0,repW=0,carried=0,carryable=0;
+ act.forEach(x=>{
+  let st=x.stock, sold=0, rev=0;
+  const sellOS=()=>{const n=Math.min(st,Math.round(x._dx));st-=n;sold+=n;const p=x.msrp*1.25*S.fx/130*(S.tariff>0?0.8:1)*0.88*(M().osRev||1);pl.os+=n*p;rev+=n*p};
+  if(x.osMode===2)sellOS();
+  const ds=Math.round(x._ds), ns=Math.min(st,Math.round(ds*capF));st-=ns;sold+=ns;pl.store+=ns*x._price;rev+=ns*x._price;
+  const no=Math.min(st,Math.round(x._do));st-=no;sold+=no;pl.online+=no*x._price*0.95;rev+=no*x._price*0.95;
+  if(x.osMode===1)sellOS();
+  if(S.singles){const g=ns*x.msrp*0.04*S.singles*(M().singles||1)*(S.concept===3?1.2:1)*(star('market')?1.3:1)*(0.5+x.coll)*(1+0.1*S.training)*(x.pop>20?1:0.5);pl.singles+=g*2.5;pl.cogs+=g*1.5}
+  pl.cogs+=sold*x.avgCost;pl.boxes+=sold;pl.demand+=ds;pl.unmet+=Math.max(0,ds-ns);
+  x.lastDemand=Math.round(x._ds+x._do+x._dx);x.need=Math.round(x._ds*capF+x._do+x._dx);x.lastSold=sold;x.stock=st;
+  if(sold>0)x.loyal++;
+  if(ns>0){repPrice+=PM[x.pm].rep*ns;repW+=ns}
+  if(x.pop>=10){carryable++;if(sold>0)carried++}
+  pl.top.push({n:x.name,sold,rev,d:x.lastDemand});
+ });
+ pl.top.sort((a,b)=>b.rev-a.rev);
+ // 4. 損益
+ const I=S.infl;
+ pl.rev=pl.store+pl.online+pl.os+pl.singles+S.q.liqRev;pl.cogs+=S.q.liqCogs;pl.liq=S.q.liqRev-S.q.liqCogs;
+ pl.gross=pl.rev-pl.cogs;
+ pl.wage=S.staff*75*MAN*I*(M().wage||1)*(S.wageK||1);
+ pl.rent=(LV[S.lv].rent*(S.rentK||1)+160*S.branches)*MAN*I;
+ pl.ad=S.ad;
+ pl.other=(10+8*S.lv+5*S.duel+UPKEEP.online[S.online]+UPKEEP.overseas[S.overseas]+UPKEEP.research[S.research])*MAN*I*(M().other||1)+(S.stars||[]).length*40*MAN*I;
+ pl.dep=S.asset*0.025;
+ pl.op=pl.gross-pl.wage-pl.rent-pl.ad-pl.other-pl.dep;
+ pl.interest=S.loan*S.rate/4;
+ pl.ord=pl.op-pl.interest;
+ pl.tax=0;
+ // 箱の原価は仕入れ時に支払済み。処分売却の入金も実行時に計上済み。シングルの買取原価(売上の6割)は現金払い
+ S.cash+=pl.rev-S.q.liqRev-pl.singles*0.6-pl.wage-pl.rent-pl.ad-pl.other-pl.interest;
+ S.asset-=pl.dep;
+ S.yearPL+=pl.ord;
+ // 5. 評判
+ const fill=pl.demand>0?1-pl.unmet/pl.demand:1;
+ const sv=clamp(S.staff/reqStaff(),0.3,1.1);
+ const target=clamp(20+(M().rep||0)+(S.repB||0)+(star('host')?6:0)+5*S.duel+3*S.training+3*S.lv+(Math.min(sv,1)-0.8)*40+clamp((fill-0.7)/0.3*12,-25,12)+(repW?repPrice/repW:0)+(carryable?carried/carryable*10:0)+Math.min(8,S.ad/(100*MAN)*3),0,100);
+ pl.fill=fill;pl.repTarget=target;
+ S.rep=clamp(S.rep+(target-S.rep)*0.18,0,100);
+ // 6. 年度末：法人税
+ if(qi===3){
+  let base=S.yearPL-S.lossCarry;
+  if(base>0){pl.tax=base*0.3;S.cash-=pl.tax;S.lossCarry=0}else S.lossCarry=-base;
+  if(divRate()&&S.yearPL>0){pl.div=S.yearPL*divRate();pl.tax+=pl.div;S.cash-=pl.div;addNews(`投資家に配当 ${yen(pl.div)} を支払いました（今年度の利益の${Math.round(divRate()*100)}%）。`,'ac')}
+  S.years.push({y:Math.floor(S.t/4)+1,profit:S.yearPL,tax:pl.tax,net:0});
+  S.yearPL=0;
+ }
+ pl.net=pl.ord-pl.tax;S.cumProfit+=pl.net;
+ S.q={liqRev:0,liqCogs:0};
+ pl.t=S.t;S.pl=pl;
+ // 7. タイトル終了判定
+ act.forEach(x=>{if(x.jpAge>=4&&x.pop<4){x.low++;if(x.low>=2){x.status='ended';x.endedT=S.t;x.pop=0;x.popO=0;x.order=0;
+   addNews(`「${x.name}」が展開終了を発表。${x.stock?`在庫 ${x.stock}箱 は絶版品としてコレクターに売却できます。`:''}`,'bad')}}else x.low=0});
+ // 8. 次の四半期へ
+ judge();
+ S.t++;S.infl*=1.004;
+ worldStep();
+ // 9. 資金繰り
+ if(S.cash<0){
+  const need=-S.cash, lim=loanLimit()*1.5;
+  if(S.loan+need*1.05<=lim){S.loan+=need*1.05;S.cash=0;addNews(`資金がショート！ 緊急融資 ${yen(need)} を受けました（手数料5%）。資金繰りに注意。`,'bad')}
+  else if(S.easy&&!S.rescued){S.rescued=true;S.loan+=need;S.cash=fixedCost()*2;addNews('倒産寸前！ 常連客と家族の支援で、なんとか持ちこたえました（助けてもらえるのは1回だけ）。支店や仕入れを見直しましょう。','bad')}
+  else{S.over=true;S.bankrupt=true;addNews('資金が尽き、銀行にも見放されました…倒産です。','bad')}
+ }
+ if(S.years.length&&qi===3)S.years[S.years.length-1].net=netWorth();
+ S.hist.push({t:S.t,cash:S.cash,net:netWorth(),rev:pl.rev,ord:pl.ord,share:sh,rep:S.rep,boxes:pl.boxes,fill:pl.fill});
+ if(S.t>=QN)S.over=true;
+ pl.news=S.news.slice(0,S.news.length-newsMark);
+ return true;
+}
+/* 1ターン = S.step 四半期（既定は4＝1年）。内部では四半期ごとに計算し、結果を合算して見せる */
+const AGG=['store','online','os','singles','cogs','rev','gross','wage','rent','ad','other','dep','op','interest','ord','tax','net','boxes','demand','unmet','liq'];
+function nextLabel(){return ['','次の四半期へ','次の半年へ','','次の年へ'][S.step||4]}
+function endTurn(silent){
+ if(!S||S.over)return;
+ if(S.ev){if(silent){const k=EV[S.ev.id].o(S.ev.c).length;pickEv(Math.floor(Math.random()*k),true);S.ev=null}else{showEvent();return false}}
+ if(S.t%4===0)runTournament(); // 年の初めに店舗大会
+ const rmark=(S.reviews||[]).length,step=S.step||4,mark=S.news.length,first={},a={top:{},n:0,share:0,capF:1,div:0};
+ AGG.forEach(k=>a[k]=0);
+ S.titles.forEach(x=>first[x.id]=x.order);
+ for(let i=0;i<step&&!S.over;i++){
+  if(i>0&&!S.easy)proRefill(first);
+  if(quarter(silent)===false){if(i===0)return false;break}
+  const p=S.pl;AGG.forEach(k=>a[k]+=p[k]||0);a.div+=p.div||0;a.n++;a.share+=p.share;a.capF=Math.min(a.capF,p.capF);
+  p.top.forEach(t=>{const o=a.top[t.n]||(a.top[t.n]={n:t.n,sold:0,rev:0,d:0});o.sold+=t.sold;o.rev+=t.rev;o.d+=t.d});
+ }
+ // くわしいモード：入力欄にはプレイヤーが決めた数を戻す
+ if(!S.easy)S.titles.forEach(x=>{x.order=(x.status==='pre'||x.status==='active')?(first[x.id]||0):0});
+ a.share/=Math.max(1,a.n);a.fill=a.demand>0?1-a.unmet/a.demand:1;a.top=Object.values(a.top).sort((x,y)=>y.rev-x.rev);a.t=S.pl.t;
+ a.news=S.news.slice(0,Math.max(0,S.news.length-mark));a.judged=(S.reviews||[]).slice(0,Math.max(0,(S.reviews||[]).length-rmark));S.ypl=a;
+ if(S.t%4===0){a.mis=checkMission();if(!S.over){newMission();S.cands=mkCands()}} // 年間目標の判定と、翌年の目標・人材候補
+ if(!S.over&&S.t%4===0)S.ev=rollEvent(); // 年に1回、選択イベント
+ if(S.over)finish();
+ save();
+ if(!silent){render();S.over?showEnd():showReport()}
+ return true;
+}
+// くわしいモードの2期目以降：発注したタイトルに限り、売れた分だけ自動補充（手持ち現金の範囲内）
+function proRefill(first){
+ S.titles.forEach(x=>{x.order=(x.status==='active'&&first[x.id]>0&&x.pop>=5)?Math.min(allocOf(x),Math.max(0,Math.ceil(((x.need??x.lastDemand)*1.1-x.stock)/10)*10)):0});
+ const c=orderCost();if(c>S.cash){const f=Math.max(0,S.cash)/c;S.titles.forEach(x=>x.order=Math.floor(x.order*f/10)*10)}
+}
+function worldStep(){
+ if(S.buzz>0)S.buzz--;S.titles.forEach(x=>{if(x.excl>0)x.excl--;if(x.tour>0)x.tour--});disaster();
+ if(M().student&&S.t===8){S.rep=Math.min(100,S.rep+5);addNews('大学を卒業！ これからは店に専念できます（販売上限が元に戻り、評判も少し上がりました）。','good')}
+ const t=S.t;
+ // 景気・ブーム・為替・金利
+ if(S.recess>0){S.recess--;if(!S.recess)addNews('景気が底を打ち、回復に向かい始めました。','good')}
+ else if(Math.random()<0.025){S.recess=RI(5,9);addNews('【経済】不況入り。消費が冷え込み、しばらく売上が落ちそうです。','bad')}
+ S.econ=clamp(1+S.W.econAmp*Math.sin(t/34*6.28+S.phi)-(S.recess>0?0.14:0)+gauss()*0.015,0.7,1.3);
+ S.boomShock*=0.85;
+ if(Math.random()<0.03){if(Math.random()<0.6){S.boomShock+=0.3;addNews('【業界】人気配信者の開封動画が大バズり。カードゲーム全体にブーム到来！','good')}else{S.boomShock-=0.25;addNews('【業界】転売・買い占め問題が報道され、客足が遠のいています。','bad')}}
+ S.boom=clamp(1+S.W.boomAmp*Math.sin(t/52*6.28+S.phi2)+S.boomShock,0.72,1.8);
+ S.fx=clamp(S.fx*Math.exp(gauss()*0.04)+(S.W.fxC-S.fx)*0.02,85,190);
+ if(Math.random()<0.03){const d=pick([-0.01,0.01,0.015]);S.rate=clamp(S.rate+d,0.01,0.08);addNews(`【金融】銀行の貸出金利が年 ${(S.rate*100).toFixed(1)}% に${d>0?'上昇':'低下'}。`,d>0?'bad':'good')}
+ if(S.tariff>0)S.tariff--;else if(S.overseas&&Math.random()<0.02){S.tariff=4;addNews('【海外】輸出先で関税が引き上げ。1年間、海外販売の手取りが2割減ります。','bad')}
+ // タイトルの事件
+ S.titles.forEach(x=>{
+  if(x.status!=='active'||x.pop<8||Math.random()>0.045)return;
+  const e=RI(0,5);
+  if(e===0&&x.pop>20){x.shock+=18;addNews(`「${x.name}」のアニメ化が決定！ 人気が急上昇しそうです。`,'good')}
+  else if(e===1){x.shock+=10;addNews(`「${x.name}」の大会配信が話題に。`,'good')}
+  else if(e===2){x.shock-=8;addNews(`「${x.name}」で禁止カード騒動。プレイヤーの不満が高まっています。`,'bad')}
+  else if(e===3){x.shock-=15;addNews(`「${x.name}」の運営が炎上。客離れの恐れ。`,'bad')}
+  else if(e===4&&x.pop>60){x.reprint=3;addNews(`「${x.name}」の大量再販が決定。品薄が解消され、プレ値は通用しなくなります。`,'ac')}
+  else if(e===5){x.shock-=6;addNews(`「${x.name}」の偽造カードが出回り、信頼が揺らいでいます。`,'bad')}
+ });
+ // 海外展開・日本上陸
+ S.titles.forEach(x=>{
+  if(!x.os&&x.osStart===t&&x.status==='active')addNews(`【海外】「${x.name}」が海外でも発売されました。`,'ac');
+  if(x.status==='os'&&t>=x.jpAt-1&&t%(S.step||4)===0){x.status='pre';addNews(`【新作】海外発の「${x.name}」が来期、日本に上陸！（海外人気 ${Math.round(x.popO)}）予約受付中。`,'ac')}
+ });
+ // 新作
+ const nAct=S.titles.filter(x=>x.status==='active'||x.status==='pre').length;
+ // 市場が冷えているほど新作が出やすい（人気の合計が極端に落ち込まないようにする）
+ const pS=S.titles.reduce((s,x)=>s+(x.status==='active'?x.pop:0),0);
+ let p=S.W.newRate*Math.sqrt(S.boom)*clamp(200/(pS+20),0.5,2.5);if(nAct<3)p=1;if(nAct>12)p=0.1;
+ if(Math.random()<p){
+  if(Math.random()<S.W.osShare){const x=mkTitle({os:true});x.status='os';x.osStart=t;x.jpAt=t+RI(3,8);S.titles.push(x);addNews(`【海外】新作「${x.name}」(${x.pub}) が海外で発売。日本上陸は未定。`,'ac')}
+  else S.pend=(S.pend||0)+1;
+ }
+ // 国内の新作発表はターンの区切りにまとめる（プレイヤーが必ず予約を判断できるように）
+ if(t%(S.step||4)===0){const k=Math.min(3,S.pend||0);S.pend=0;for(let i=0;i<k;i++){const x=mkTitle();S.titles.push(x);addNews(`【新作】${x.pub}が「${x.name}」を発表！ 来期発売、予約受付中。（話題度 ${Math.round(x.h0*100)}）`,'ac')}
+ }
+ // ライバル
+ const sh=share();
+ S.rivals.forEach(r=>{if(!r.alive)return;
+  if(r.war>0)r.war--;else if(Math.random()<0.06){r.war=2;addNews(`【ライバル】${r.name}が値下げセールを開始。半年ほど客を奪われそうです。`,'bad')}
+  r.str=clamp(r.str+gauss()*1.2+(S.boom-1)*1.5+(r.type==='大手チェーン'&&r.str<110*S.W.rivalK?0.35:0.05)-(sh>0.5?0.9:0)-(S.recess>0?0.5:0),5,220);
+  if(r.str<14){r.alive=false;const price=Math.round(1200*S.infl)*MAN;S.offer={name:r.name,price,until:t+2*(S.step||4)};
+   addNews(`【ライバル】${r.name}が閉店！ 跡地を ${yen(price)} で居抜き買収できます（次のターンまで・「市場・ライバル」タブ）。`,'good')}
+ });
+ if(S.offer&&t>S.offer.until)S.offer=null;
+ const alive=S.rivals.filter(r=>r.alive).length;
+ if(t===S.chainT){S.rivals.push({name:'メガホビー'+pick(['ワールド','タウン','ステーション']),type:'大手チェーン',str:80*S.W.rivalK,alive:true,war:0});addNews('【ライバル】全国チェーンの大型店が近隣に進出！ 厳しい競争になりそうです。','bad')}
+ else if((alive<2||(S.boom>1.15&&Math.random()<0.06))&&alive<5&&S.rn.length){const nm=S.rn.shift();S.rivals.push({name:nm,type:pick(['新興','安売り','専門店']),str:RI(22,40)*S.W.rivalK,alive:true,war:0});addNews(`【ライバル】新しいカードショップ「${nm}」が開店しました。`,'bad')}
+}
+function finish(){
+ const sc={shop:S.shop,origin:ORIGINS[S.origin].n,type:gradeCalc().type,net:Math.round(netWorth()),years:Math.floor(S.t/4),bankrupt:!!S.bankrupt,lv:S.lv,br:S.branches,date:new Date().toLocaleDateString('ja-JP')};
+ S.final=sc;
+ try{const b=JSON.parse(lsGet(BEST)||'[]');b.push(sc);b.sort((a,c)=>c.net-a.net);localStorage.setItem(BEST,JSON.stringify(b.slice(0,10)))}catch(e){}
+}
+
+/* ================= 年に1回の選択イベント ================= */
+const man=v=>Math.round(v*S.infl)*MAN;                    // 物価を反映した金額
+const gain=v=>{S.cash+=v;S.yearPL+=v;S.cumProfit+=v};     // 損益として計上する入出金
+const repAdd=v=>{S.rep=clamp(S.rep+v,0,100)};
+const divRate=()=>(M().div||0)+(S.divX||0);
+// c:発生条件（文脈を返す。起きないときは null）/ t:題名 / d:説明 / o:選択肢 [ボタン, 補足, 実行して結果文を返す関数, 必要なお金]
+const EV={
+ streamer:{c:()=>({cost:man(150)}),t:'配信者からコラボの提案',
+  d:c=>`人気の動画配信者が「お店で開封配信をやりたい」と言ってきました。出演料は ${yen(c.cost)}。当たれば大きな宣伝になりますが、内容次第では炎上の恐れもあります。`,
+  o:c=>[[`受ける（${yen(c.cost)}）`,'7割で大成功、3割で炎上',()=>{gain(-c.cost);if(Math.random()<0.7){S.buzz=4;repAdd(6);return '配信は大盛況！ 1年間お客さんが増え、評判も上がりました。'}repAdd(-5);return '配信中の発言が炎上…。評判が下がってしまいました。宣伝にはリスクもあります。'},c.cost],
+   ['断る','何も起きない',()=>'今回は見送りました。']]},
+ collection:{c:()=>({cost:man(120)*(1+S.lv)}),t:'常連がコレクションを売りたい',
+  d:c=>`カードをやめる常連さんが、長年のコレクションをまとめて ${yen(c.cost)} で買い取ってほしいと言っています。中身は玉石混交。${S.singles?'シングル売場があるので、値付けには自信があります。':'シングル売場がないので、値付けは手探りです。'}`,
+  o:c=>[[`買い取る（${yen(c.cost)}）`,S.singles?'目利きが利くので勝算は高め':'当たり外れが大きい',()=>{if(Math.random()<(S.singles?0.78:0.52)){gain(c.cost*0.9);return `レアカードが混ざっていて、差し引き ${yen(c.cost*0.9)} の利益になりました！`}gain(-c.cost*0.45);repAdd(1);return `相場が下がっていて、差し引き ${yen(c.cost*0.45)} の損になりました。中古の買取は相場を読む力が要ります。`},c.cost],
+   ['断る','常連さんは残念がる',()=>{repAdd(-1);return '丁重にお断りしました。'}]]},
+ exclusive:{c:()=>{const x=S.titles.find(v=>v.status==='pre');return x?{id:x.id,cost:man(100)*(1+S.lv)}:null},t:'問屋から優先契約の提案',
+  d:c=>{const x=T(c.id);return `問屋が「来期発売の『${x.name}』（話題度 ${Math.round(x.h0*100)}・評判 ${reviewOf(x)}点）を、この地域ではあなたの店に優先して卸す」と提案してきました。契約金は ${yen(c.cost)}。ヒットすれば大きな武器になりますが、外れれば契約金は無駄になります。`},
+  o:c=>[[`契約する（${yen(c.cost)}）`,'品薄でも多く仕入れられ、1年間は売れ行き3割増',()=>{const x=T(c.id);gain(-c.cost);x.loyal+=6;x.excl=4;return `『${x.name}』の優先契約を結びました。当たるかどうかは、あなたの目利き次第です。`},c.cost],
+   ['見送る','何も起きない',()=>'契約は見送りました。']]},
+ theft:{c:()=>S.secure?null:{cost:man(80)},t:'万引きが増えている',
+  d:c=>`最近、高額カードの万引きが近所で増えているそうです。防犯カメラとショーケースの鍵を導入するなら ${yen(c.cost)} かかります。`,
+  o:c=>[[`防犯対策をする（${yen(c.cost)}）`,'今後、万引きの心配がなくなる',()=>{gain(-c.cost);S.secure=1;return '防犯対策を整えました。安心して営業できます。'},c.cost],
+   ['様子を見る','半々で被害が出る',()=>{if(Math.random()<0.5){S.titles.forEach(x=>x.stock=Math.floor(x.stock*0.92));return '万引きに遭い、在庫の一部がなくなりました…。小さな出費を惜しむと高くつくことがあります。'}return '今回は被害が出ませんでした。'}]]},
+ raise:{c:()=>S.staff>=2?{}:null,t:'ベテランスタッフの昇給希望',
+  d:()=>'店を支えてきたベテランスタッフが「給料を上げてほしい」と相談してきました。断れば辞めてしまうかもしれません。',
+  o:()=>[['昇給する','人件費が4%増えるが、接客が良くなる',()=>{S.wageK=(S.wageK||1)*1.04;repAdd(4);return 'スタッフのやる気が上がり、店の雰囲気が良くなりました。人への投資です。'}],
+   ['今は難しいと断る','半々で退職される',()=>{if(Math.random()<0.5){S.staff=Math.max(1,S.staff-1);repAdd(-4);return 'ベテランが辞めてしまい、接客の質が落ちました。'}return '事情を話すと、納得して残ってくれました。'}]]},
+ festival:{c:()=>({cost:man(40)}),t:'地元のお祭りへの出店',
+  d:c=>`商店街のお祭りで、体験会ブースを出さないかと誘われました。出店料と準備で ${yen(c.cost)} かかります。`,
+  o:c=>[[`出店する（${yen(c.cost)}）`,'確実に評判が上がる',()=>{gain(-c.cost);repAdd(4);return '子どもたちに大人気！ 店の名前を覚えてもらえました。'},c.cost],['今回は見送る','何も起きない',()=>'今年は見送りました。']]},
+ bulk:{c:()=>{const x=S.titles.find(v=>v.status==='active'&&v.pop>=8&&v.pop<=30&&v.jpAge>4);return x?{id:x.id,n:300*LV[S.lv].alloc}:null},t:'メーカーから在庫処分の持ちかけ',
+  d:c=>{const x=T(c.id);return `メーカーが『${x.name}』（いまの人気 ${Math.round(x.pop)}）の余った在庫 ${c.n.toLocaleString()}箱 を、通常の半値（1箱 ${Math.round(x.cost/2).toLocaleString()}円）で買わないかと言ってきました。売り切れれば利益は大きいですが、人気が落ちれば在庫の山です。`},
+  o:c=>{const x=T(c.id),buy=n=>()=>{const p=x.cost/2;S.cash-=n*p;x.avgCost=(x.avgCost*x.stock+p*n)/(x.stock+n);x.stock+=n;return `${n.toLocaleString()}箱 を半値で仕入れました。安く買えても、売れなければ意味がありません。人気の動きに注意しましょう。`};
+   return [[`全部買う（${yen(c.n*x.cost/2)}）`,'大きく儲かるか、大きく余るか',buy(c.n),c.n*x.cost/2],[`半分だけ買う（${yen(c.n*x.cost/4)}）`,'リスクも利益も半分',buy(c.n/2),c.n*x.cost/4],['断る','何も起きない',()=>'在庫を抱えるリスクを避けました。']]}},
+ pricewar:{c:()=>{const i=S.rivals.findIndex(r=>r.alive);return i<0||!S.ypl?null:{i,cost:man(100)*(1+S.lv),cut:S.ypl.rev*0.03}},t:'ライバル店の値下げ攻勢',
+  d:c=>`${S.rivals[c.i].name}が大幅な値下げセールを始めるという噂です。どう対応しますか？`,
+  o:c=>[[`こちらも値下げで対抗（約${yen(c.cut)}の利益減）`,'お客さんは守れるが、もうけが減る',()=>{gain(-c.cut);return 'お客さんは守りましたが、利益を削る消耗戦になりました。値下げ競争は体力勝負です。'},c.cut],
+   [`サービスで勝負する（${yen(c.cost)}）`,'評判が上がり、影響は半分で済む',()=>{gain(-c.cost);repAdd(4);S.rivals[c.i].war=2;return '接客やイベントに力を入れ、「あの店は居心地がいい」と評判になりました。'},c.cost],
+   ['静観する','1年間、お客さんを奪われる',()=>{S.rivals[c.i].war=4;return '何もせず様子を見ることにしました。しばらく客足が減りそうです。'}]]},
+ hoard:{c:()=>{const x=S.titles.find(v=>v.status==='active'&&v.pop>50&&v.coll>0.4);return x?{id:x.id,n:400*LV[S.lv].alloc}:null},t:'人気タイトルの買い占めの誘い',
+  d:c=>{const x=T(c.id);return `問屋の担当者がこっそり「いま大人気の『${x.name}』を ${c.n.toLocaleString()}箱、特別に回せる」と持ちかけてきました。値上がりを待てば儲かるかもしれませんが、買い占めは評判を落とします。`},
+  o:c=>{const x=T(c.id),cost=c.n*x.cost;return [[`買い占める（${yen(cost)}）`,'評判が下がる。再販や人気低下で暴落の恐れ',()=>{S.cash-=cost;x.avgCost=(x.avgCost*x.stock+cost)/(x.stock+c.n);x.stock+=c.n;repAdd(-3);return '大量に確保しました。吉と出るか凶と出るかは、人気がいつまで続くか次第です。'},cost],['断る','評判が少し上がる',()=>{repAdd(1);return '「うちはお客さんに届けるのが仕事だから」と断りました。'}]]}},
+ tv:{c:()=>{const l=S.titles.filter(v=>v.status==='active'&&v.pop>=10).sort((a,b)=>b.pop-a.pop).slice(0,3);return l.length>=2?{ids:l.map(v=>v.id)}:null},t:'地元テレビの取材',
+  d:()=>'地元のテレビ局が店を取材したいそうです。番組で紹介するタイトルを1つ選べます。紹介したタイトルは人気が上がります。在庫を多く持っているもの、これから伸ばしたいものを選びましょう。',
+  o:c=>c.ids.map(id=>{const x=T(id);return [`『${x.name}』を紹介`,`いまの人気 ${Math.round(x.pop)}・在庫 ${x.stock.toLocaleString()}箱`,()=>{x.shock+=12;repAdd(3);return `放送後、『${x.name}』を探しに来るお客さんが増えました。`}]})},
+ storage:{c:()=>S.capK||!S.pl||S.pl.capF>=1?null:{cost:man(200)*(1+S.lv)},t:'隣の空き店舗',
+  d:c=>`隣の店舗が空きました。倉庫兼売場として使えば、売れる量を増やせます。改装費は ${yen(c.cost)}。`,
+  o:c=>[[`借りる（${yen(c.cost)}）`,'販売上限が15%増える（ずっと有効）',()=>{gain(-c.cost);S.capK=1.15;return '売場が広がり、さばける量が増えました。'},c.cost],['見送る','何も起きない',()=>'今回は見送りました。']]},
+ insurance:{c:()=>S.ins?null:{cost:man(60)},t:'店舗保険の勧誘',
+  d:c=>`保険の営業さんが来ました。火事や水漏れで在庫がだめになったときに補償される保険で、費用は ${yen(c.cost)}（一括）。事故はめったに起きませんが、起きると在庫の4分の1を失います。`,
+  o:c=>[[`加入する（${yen(c.cost)}）`,'事故が起きても在庫が守られる',()=>{gain(-c.cost);S.ins=1;return '保険に加入しました。備えあれば憂いなし。'},c.cost],['入らない','事故が起きなければ得',()=>'保険には入りませんでした。']]},
+ // ---- 経歴ごとの出来事（各1回） ----
+ org0:{c:()=>({cost:man(100)}),t:'バイト時代の恩師の引退',
+  d:c=>`バイト時代に世話になった店長が、店を畳むことになりました。「うちの常連を引き受けてくれないか」と頼まれています。引き継ぎの準備に ${yen(c.cost)} かかります。`,
+  o:c=>[[`引き受ける（${yen(c.cost)}）`,'評判が大きく上がる',()=>{gain(-c.cost);repAdd(10);return '恩師の常連さんたちが通ってくれるようになりました。人のつながりは財産です。'},c.cost],['今は余裕がないと断る','何も起きない',()=>'泣く泣くお断りしました。']]},
+ org1:{c:()=>({pay:man(300)}),t:'卒業後、ITベンチャーからの誘い',
+  d:c=>`大学の先輩のITベンチャーから「週の半分、うちを手伝わないか」と誘われました。2年間で ${yen(c.pay)} の報酬がもらえますが、その間は店に立てる時間が減ります。`,
+  o:c=>[['副業を受ける',`${yen(c.pay)}を得るが、2年間は販売上限が2割減`,()=>{gain(c.pay);S.side=S.t+8;return '二足のわらじで働くことにしました。資金は増えましたが、店は少し手薄になります。'}],['店に専念する','評判が上がる',()=>{repAdd(4);return '「店一本でやっていく」と決めました。お客さんと向き合う時間が増えました。'}]]},
+ org2:{c:()=>({}),t:'先代からのお願い',
+  d:()=>'祖父が「昔からのおもちゃ売場を、少しでいいから残してくれないか」と言っています。残せば昔なじみのお客さんは喜びますが、カードを置く場所は減ります。',
+  o:()=>[['おもちゃ売場を残す','評判が上がりやすくなるが、販売上限が1割減（ずっと）',()=>{S.repB=(S.repB||0)+6;S.capK=(S.capK||1)*0.9;return '三世代で通ってくれる家族が増えました。売上だけが店の価値ではありません。'}],['カード専門店にする','評判が少し下がる',()=>{repAdd(-5);return '思い切ってカード専門店にしました。祖父は少し寂しそうです。'}]]},
+ org3:{c:()=>({pay:man(400)}),t:'プロチームからコーチの誘い',
+  d:c=>`かつての仲間が所属するプロチームから、1年間のコーチ就任を頼まれました。報酬は ${yen(c.pay)}。ただし店を空けがちになります。`,
+  o:c=>[['引き受ける',`${yen(c.pay)}を得るが、評判が下がる`,()=>{gain(c.pay);repAdd(-6);return 'コーチとして全国を飛び回りました。資金は増えましたが、店の常連は少し離れました。'}],['店を優先して断る','評判が上がる',()=>{repAdd(3);return '「今は自分の店が大事だから」と断りました。'}]]},
+ org4:{c:()=>{const x=S.titles.find(v=>v.status==='os'&&v.popO>15);return x?{id:x.id,cost:man(150)}:null},t:'海外の友人からの並行輸入の提案',
+  d:c=>{const x=T(c.id);return `海外の友人が「まだ日本に来ていない『${x.name}』（海外人気 ${Math.round(x.popO)}、日本との相性は${x.fitJP>1?'良さそう':x.fitJP<0.7?'合わなそう':'ふつう'}）を、先に日本で売らないか」と提案してきました。準備費用は ${yen(c.cost)}。`},
+  o:c=>[[`輸入を始める（${yen(c.cost)}）`,'来期から販売でき、仕入れでも優遇される',()=>{const x=T(c.id);gain(-c.cost);x.status='pre';x.loyal+=4;return `『${x.name}』を日本で先行して扱えるようになりました。海外でのヒットが日本でも通じるか、腕の見せどころです。`},c.cost],['見送る','何も起きない',()=>'今回は見送りました。']]},
+ org5:{c:()=>({pay:man(2000)}),t:'投資家からの追加出資の提案',
+  d:c=>`投資家が「もっと早く大きくしないか」と ${yen(c.pay)} の追加出資を提案してきました。返済は不要ですが、毎年の配当が利益の10%から15%に増えます。`,
+  o:c=>[['出資を受ける',`${yen(c.pay)}が手に入るが、配当が15%に`,()=>{S.cash+=c.pay;S.divX=0.05;return '資金が一気に増えました。他人のお金で成長を早めるのも経営の手段ですが、利益の取り分は減ります。'}],['自力で成長する','何も変わらない',()=>'「自分のペースで育てたい」と断りました。']]},
+ org6:{c:()=>({pay:man(300)}),t:'昔の仲間からの誘い',
+  d:c=>`フリマ時代の仲間が「新作を買い占めて高く売れば ${yen(c.pay)} は固い。店の名前を貸してくれ」と言ってきました。`,
+  o:c=>[['話に乗る',`${yen(c.pay)}を得るが、評判が大きく下がる`,()=>{gain(c.pay);repAdd(-10);return '手っ取り早く儲けましたが、「あの店は転売屋だ」という噂が広まってしまいました。'}],['きっぱり断る','評判が上がる',()=>{repAdd(5);return '「もう店主だから」と断りました。まっとうな商売が、長い目で見た信用になります。'}]]},
+ org7:{c:()=>({pay:man(100)}),t:'親からの援助の申し出',
+  d:c=>`苦労しているのを見かねた親が「${yen(c.pay)}、使いなさい」と申し出てくれました。`,
+  o:c=>[['ありがたく受け取る',`${yen(c.pay)}が手に入る`,()=>{S.cash+=c.pay;return '親の気持ちを受け取りました。いつか恩返しをしましょう。'}],['気持ちだけ受け取る','評判が上がる',()=>{repAdd(5);return '「自分の力でやってみる」と断りました。その頑張りを見ているお客さんがいます。'}]]}
+};
+function rollEvent(){
+ S.evHist=S.evHist||[];
+ const oe='org'+S.origin;
+ if(S.t>=8&&!S.evHist.includes(oe)){const c=EV[oe].c();if(c){S.evHist.push(oe);return {id:oe,c}}}
+ const ids=Object.keys(EV).filter(k=>!k.startsWith('org')&&!S.evHist.slice(-6).includes(k)).sort(()=>Math.random()-.5);
+ for(const id of ids){const c=EV[id].c();if(c){S.evHist.push(id);return {id,c}}}
+ return null;
+}
+function showEvent(){const e=EV[S.ev.id],c=S.ev.c;
+ openM(`<h2>今年の出来事：${e.t}</h2><p>${e.d(c)}</p>`+e.o(c).map((o,i)=>{const dis=(o[3]||0)>S.cash;return `<div class="card" style="margin:8px 0"><button class="pri" ${dis?'disabled':''} onclick="pickEv(${i})">${o[0]}</button>　<span class="sub">${o[1]}${dis?'（お金が足りません）':''}</span></div>`}).join('')+`<div class="sub">手持ちのお金 ${yen(S.cash)}</div>`)}
+function pickEv(i,silent){const e=EV[S.ev.id],o=e.o(S.ev.c)[i];if(!o||(o[3]||0)>S.cash)return;
+ const res=o[2]();addNews(`【出来事】${e.t} → ${o[0]}：${res}`,'ac');S.ev=null;save();
+ if(!silent){render();openM(`<h2>${e.t}</h2><p><b>あなたの選択：${o[0]}</b></p><p>${res}</p><p style="text-align:right"><button class="pri" onclick="closeM()">お店に戻る</button></p>`)}}
+function afterReport(){closeM();if(S.ev&&!S.over)showEvent()}
+// まれに起きる事故（保険に入っていれば無傷）
+function disaster(){if(Math.random()>0.012||S.t<8)return;
+ if(S.ins)addNews('店で水漏れ事故が発生！ しかし保険のおかげで損害は全額カバーされました。','good');
+ else{S.titles.forEach(x=>x.stock=Math.floor(x.stock*0.75));addNews('店で水漏れ事故が発生！ 在庫の4分の1がだめになりました…。保険に入っていれば防げた損害です。','bad')}}
+
+/* ================= 店のコンセプト ================= */
+const CONCEPT=[{n:'バランス型',d:'どんなお客さんも来やすい店。得意も苦手もありません。'},
+ {n:'キッズ・ファミリー向け',d:'難易度★2以下のタイトルが2割多く売れます。★4以上は15%売れにくくなります。'},
+ {n:'競技プレイヤー向け',d:'難易度★4以上が2割多く売れ、デュエルスペースの効果も上がります。★2以下は12%売れにくくなります。'},
+ {n:'コレクター向け',d:'収集性の高いタイトルが2割多く売れ、シングルカードの利益も2割増えます。収集性の低いタイトルは12%売れにくくなります。'}];
+function conceptK(x){const c=S.concept|0;return c===1?(x.diff<=2?1.2:x.diff>=4?0.85:1):c===2?(x.diff>=4?1.2:x.diff<=2?0.88:1):c===3?(x.coll>0.45?1.2:x.coll<0.25?0.88:1):1}
+function cfit(x){const k=conceptK(x);return k>1?' 店のコンセプトにも合っています。':k<1?' ただ、店のコンセプトとは合いません。':''}
+function conceptCost(){return S.conceptSet?man(80)*(1+S.lv):0}
+function setConcept(k,ok){
+ if(k===(S.concept|0)&&S.conceptSet)return;
+ const c=conceptCost();if(S.cash<c)return say('資金が足りません');
+ if(c&&!ok)return ask(`コンセプトを変えると改装費 ${yen(c)} がかかり、評判も少し下がります。変えますか？`,()=>setConcept(k,true));
+ if(c){gain(-c);repAdd(-3)}
+ S.concept=k;S.conceptSet=true;addNews(`お店のコンセプトを「${CONCEPT[k].n}」にしました。`,'ac');save();render()}
+function conceptHtml(){return `<h2>お店のコンセプト</h2><div class="grid">`+CONCEPT.map((c,i)=>`<div class="card origin ${(S.concept|0)===i&&S.conceptSet?'sel':''}" onclick="setConcept(${i})"><h3>${c.n}</h3><div>${c.d}</div></div>`).join('')+
+ `</div><div class="sub">${S.conceptSet?`変更には改装費 ${yen(conceptCost())} がかかり、評判が少し下がります。`:'最初の1回は無料で選べます。'}街の特徴（「市場・ライバル」タブ）や、流行しているタイトルの傾向に合わせましょう。</div>`}
+
+/* ================= 名物スタッフ ================= */
+const STAR={eye:{n:'目利きの店員',d:'新作レビューの誤差が1段階小さくなる'},host:{n:'接客の達人',d:'評判が上がりやすくなる'},judge:{n:'公認ジャッジ',d:'デュエルスペースと店舗大会の効果が上がる'},
+ market:{n:'相場マニア',d:'シングルカードの利益が1.3倍になる'},net:{n:'ネット担当',d:'通販の売れ行きが1.25倍になる'},buyer:{n:'仕入れの鬼',d:'品薄タイトルの仕入れ上限が1.3倍になる'}};
+const star=k=>(S.stars||[]).some(s=>s.k===k);
+const starSlots=()=>S.lv+1, starCost=()=>man(150);
+// 毎年、まだ雇っていないタイプから2人の候補が現れる
+function mkCands(){const have=(S.stars||[]).map(s=>s.k);
+ return Object.keys(STAR).filter(k=>!have.includes(k)).sort(()=>Math.random()-.5).slice(0,2).map(k=>({k,name:pick(['佐藤','鈴木','高橋','田中','伊藤','渡辺','山本','中村','小林','加藤','吉田','山田'])+'さん'}))}
+function hireStar(i){const c=(S.cands||[])[i];if(!c)return;
+ if((S.stars||[]).length>=starSlots())return say('名物スタッフの枠がいっぱいです（本店を大きくすると枠が増えます）');
+ const cost=starCost();if(S.cash<cost)return say('資金が足りません');
+ gain(-cost);S.stars=S.stars||[];S.stars.push(c);S.cands.splice(i,1);S.invN=(S.invN||0)+1;
+ addNews(`名物スタッフ「${c.name}」（${STAR[c.k].n}）が仲間になりました。`,'good');save();render()}
+function fireStar(i,ok){if(!ok)return ask('この名物スタッフに辞めてもらいますか？',()=>fireStar(i,true));S.stars.splice(i,1);save();render()}
+function starsHtml(){const st=S.stars||[],cd=S.cands||[],up=yen(40*MAN*S.infl);
+ return `<h2>名物スタッフ（${st.length}／${starSlots()}人）</h2><div class="grid">`+
+  st.map((s,i)=>`<div class="card"><h3>${s.name} <small class="ac">${STAR[s.k].n}</small></h3><div>${STAR[s.k].d}</div><div class="sub">特別手当 ${up}／期</div><button class="sm" onclick="fireStar(${i})">辞めてもらう</button></div>`).join('')+
+  cd.map((s,i)=>`<div class="card"><h3>${s.name} <small class="sub">（今年の候補）</small></h3><div><b>${STAR[s.k].n}</b>：${STAR[s.k].d}</div><div class="sub">契約金 ${yen(starCost())}＋特別手当 ${up}／期</div><button onclick="hireStar(${i})" ${S.cash<starCost()||st.length>=starSlots()?'disabled':''}>雇う</button></div>`).join('')+
+  `</div><div class="sub">特技を持った人材です。候補は毎年入れ替わります。雇える人数は本店の大きさで決まります（いまは${starSlots()}人まで）。</div>`}
+
+/* ================= 店舗大会 ================= */
+function setTour(v){if(v==='auto')S.tourAuto=true;else{S.tourAuto=false;S.tourId=v==='none'?null:+v}save()}
+function runTournament(){
+ if(!S.duel)return;
+ let x=null;
+ if(S.easy&&S.tourAuto!==false)x=S.titles.filter(v=>v.status==='active'&&v.pop>=15).sort((a,b)=>b.pop-a.pop)[0]; // おまかせ：いちばん人気のタイトル
+ else if(S.tourId!=null)x=T(S.tourId);
+ if(!x||x.status!=='active')return;
+ const cost=man(30)*S.duel;if(S.cash<cost)return;
+ gain(-cost);x.shock+=8*(star('judge')?1.5:1);x.tour=4;x.loyal++;repAdd(2);
+ addNews(`『${x.name}』の店舗大会を開きました。常連が増え、このタイトルの売れ行きが上がります。`,'good');
+}
+
+/* ================= 年ごとの目標 ================= */
+// t:目標の文（b は設定時の基準値）/ ok:達成判定（y は直近1年の実績）
+const MIS={
+ profit:{t:()=>'今年を黒字で終える',ok:y=>y.ord>0},
+ fill:{t:b=>`欠品なし率を ${Math.round(b*100)+5}% 以上にする（去年は${Math.round(b*100)}%）`,ok:(y,b)=>y.fill*100>=Math.round(b*100)+5},
+ stock:{t:b=>`年末の在庫を ${yen(b*0.7)} 以下に減らす`,ok:(y,b)=>invValue()<=b*0.7},
+ debt:{t:b=>`借金を ${yen(b*0.7)} 以下に減らす`,ok:(y,b)=>S.loan<=b*0.7},
+ sales:{t:b=>`年間の売上を ${yen(b*1.1)} 以上にする（去年の1割増し）`,ok:(y,b)=>y.rev>=b*1.1},
+ rep:{t:b=>`評判を ${Math.round(b)+2} 以上にする`,ok:(y,b)=>S.rep>=Math.round(b)+2},
+ invest:{t:()=>'お店への投資を1つ以上おこなう',ok:(y,b)=>(S.invN||0)>b},
+ cash:{t:b=>`年末に現金を ${yen(b)} 以上残す`,ok:(y,b)=>S.cash>=b}};
+function yearStat(){const h=S.hist.slice(-4);return {rev:h.reduce((s,v)=>s+v.rev,0),ord:h.reduce((s,v)=>s+v.ord,0),fill:h.reduce((s,v)=>s+(v.fill??1),0)/Math.max(1,h.length)}}
+// いまの店の弱点に合った目標を優先して出す
+function newMission(){
+ const y=S.hist.length>=4?yearStat():null,inv=invValue(),c=[];
+ if(y){if(y.ord<0)c.push(['profit',0]);if(y.fill<0.75)c.push(['fill',y.fill]);if(inv>y.rev*0.08&&inv>300*MAN)c.push(['stock',inv]);if(S.loan>300*MAN)c.push(['debt',S.loan]);c.push(['sales',y.rev])}
+ if(S.rep<85)c.push(['rep',S.rep]);
+ c.push(['invest',S.invN||0],['cash',Math.round(Math.max(fixedCost()*6,S.cash*1.2)/MAN)*MAN]);
+ const pool=c.filter(v=>v[0]!==(S.mis&&S.mis.k)),pr=pool.filter(v=>['profit','fill','stock','debt'].includes(v[0]));
+ const p=pr.length&&Math.random()<0.7?pick(pr):pick(pool);
+ S.mis={k:p[0],b:p[1]};
+}
+function misText(){return S.mis?MIS[S.mis.k].t(S.mis.b):''}
+function checkMission(){if(!S.mis)return null;
+ const ok=!!MIS[S.mis.k].ok(yearStat(),S.mis.b),text=misText();
+ S.mN=(S.mN||0)+1;if(ok){S.mOk=(S.mOk||0)+1;repAdd(2)}
+ return {text,ok}}
+function misHtml(m){return m?`<div class="tip" style="font-size:15px">${m.ok?'🎯 <b class="good">今年の目標を達成！</b>':'🎯 <b class="sub">今年の目標は未達成</b>'}　${m.text}${m.ok?'　<span class="sub">（評判+2）</span>':''}</div>`:''}
+// 仕入れ画面の上に出す「今年の目標」と「店舗大会」
+function yearPanel(){
+ let h=`<div class="card" style="margin-bottom:12px"><b>🎯 今年の目標：</b>${misText()}　<span class="sub">達成すると評判が上がります</span>`;
+ if(S.duel){
+  const l=S.titles.filter(x=>x.status==='active'&&x.pop>=5).sort((a,b)=>b.pop-a.pop).slice(0,8),cur=S.easy&&S.tourAuto!==false?'auto':(S.tourId??'none');
+  h+=`<div style="margin-top:6px"><b>🏆 今年の店舗大会：</b><select onchange="setTour(this.value)">${S.easy?`<option value="auto" ${cur==='auto'?'selected':''}>店員におまかせ</option>`:''}<option value="none" ${cur==='none'?'selected':''}>開かない</option>${l.map(x=>`<option value="${x.id}" ${cur==x.id?'selected':''}>${x.name}（人気 ${Math.round(x.pop)}）</option>`).join('')}</select>
+  <span class="sub">費用 ${yen(man(30)*S.duel)}。選んだタイトルの人気と売れ行きが1年間上がり、評判も上がります。</span></div>`;
+ }else h+=`<div class="sub" style="margin-top:4px">デュエルスペースを作ると、年に1回、好きなタイトルの店舗大会を開けるようになります。</div>`;
+ return h+'</div>';
+}
+
+/* ================= 用語のミニ解説（カーソルを合わせると、いまの店の数字で説明） ================= */
+const GLOSS={
+ cash:()=>`すぐに使えるお金です。もうけが出ていても、これが尽きると倒産します。家賃や給料などで、3か月ごとに約 ${yen(fixedCost())} が出ていきます。`,
+ loan:()=>`銀行から借りているお金です。金利は年${(S.rate*100).toFixed(1)}%。いまは3か月ごとに ${yen(S.loan*S.rate/4)} の利息を払っています。`,
+ net:()=>`お店の財産の合計です。現金 ${yen(S.cash)}＋在庫 ${yen(invValue())}＋設備 ${yen(S.asset)}−借金 ${yen(S.loan)}。引退時のこの金額が最終スコアになります。`,
+ rep:()=>'お客さんからの信頼度（0〜100）です。高いほど来店が増えます。欠品を減らす、スタッフを足りさせる、対戦スペースを作る、などで上がります。',
+ env:()=>`景気はお客さんの財布のひも、業界はカードゲーム全体の盛り上がりです。いまの売れ行きは、ふだんの約${Math.round(S.econ*S.boom*100)}%です。`,
+ fx:()=>'1ドルが何円かを表します。数字が大きい（円安）ほど、海外に売ったときの手取りが増えます。',
+ rev:p=>`お客さんに売れた金額の合計です。${p?`今回は ${yen(p.rev)}。`:''}ここから仕入れ代や経費を引いたものが、もうけになります。`,
+ cogs:p=>`売れた商品を仕入れるのにかかったお金です。${p?`今回は ${yen(p.cogs)}。`:''}売れ残った分は含まれず、在庫として店に残ります。`,
+ gross:p=>`売上から、売れた商品の仕入れ代を引いた残りです。${p?`今回は ${yen(p.rev)}−${yen(p.cogs)}＝${yen(p.gross)}。`:''}ここから家賃や給料を払います。`,
+ fixed:()=>`売れても売れなくても毎期かかるお金（家賃・給料など）です。いまは3か月で約 ${yen(fixedCost())}。粗利がこれを上回ると黒字になります。`,
+ dep:()=>`設備や改装にかけたお金を、何年かに分けて費用にする考え方です。いまの設備の価値は ${yen(S.asset)} で、毎期その2.5%ずつ減っていきます。`,
+ op:p=>`本業のもうけです。粗利益から、人件費・家賃・広告費などを引いて計算します。${p?`今回は ${yen(p.op)}。`:''}`,
+ ord:p=>`営業利益から借金の利息を引いたものです。${p?`今回は ${yen(p.ord)}。`:''}会社がふだんの活動でどれだけもうけたかを表します。`,
+ netp:p=>`最後に手元に残るもうけです。${p?`今回は ${yen(p.net)}。`:''}税金まで引いたあとの金額です。`,
+ hype:()=>'発売前の盛り上がり（0〜100）です。高いほど発売直後によく売れますが、中身が伴わないとすぐに失速します。',
+ review:()=>`発売前の作品の評価です。60点以上は良作、70点以上は名作候補。ただし±${[16,10,6,3][revLv()]}点ほどの誤差があります（市場調査や目利きの店員で小さくできます）。`};
+const term=(k,label,p)=>`<span class="term" data-tip="${GLOSS[k](p)}">${label}</span>`;
+
+/* ================= 目利きの答え合わせ ================= */
+const DECN=['見送り','少なめ','ふつう','多め'];
+// 発売前にどれだけ仕入れたか（0:見送り〜3:多め）
+function decCat(x){if(S.easy)return x.lvl??1;const r=x.order/Math.max(1,estInit(x));return x.order<=0?0:r<0.5?1:r<0.9?2:3}
+// 発売から2年たった（または終了した）新作について、発売前の判断を採点する
+function judge(){
+ S.reviews=S.reviews||[];S.eye=S.eye||{n:0,pts:0};
+ S.titles.forEach(x=>{
+  if(!x.dec||x.dec.done||!(x.status==='ended'||(x.status==='active'&&x.jpAge>=8)))return;
+  x.dec.done=true;
+  const early=Math.max(0,...x.hist.slice(0,3)),now=x.status==='ended'?0:x.pop,c=x.dec.c,hy=x.dec.hy,rv=x.dec.rv;
+  let out,pt,lesson;
+  if(now>=40){out='本物のヒット';pt=[0,0.4,1,1][c];lesson=rv>=62?'評判の高い作品は、発売後も長く売れ続けやすい。':'評判は平凡でも化けることがある。発売後の伸びも見て判断しよう。'}
+  else if(early>=40&&now<22){out='一瞬のブーム';pt=[1,0.7,0.3,0][c];lesson=hy>=60&&rv<56?'話題度が高くても評判が低い作品は、すぐ失速しやすい。':'発売直後の勢いだけで判断すると危ない。'}
+  else if(now>=20){out='堅実な中堅';pt=[0.3,0.7,1,0.6][c];lesson='派手さはないが、こういう作品が店の安定した収入になる。'}
+  else{out='不発';pt=[1,0.6,0.2,0][c];lesson=rv<52?'評判が低い作品は、やはり伸びにくい。':'評判が良くても、流行やジャンルに合わないと伸びないことがある。'}
+  S.eye.n++;S.eye.pts+=pt;
+  S.reviews.unshift({t:S.t,name:x.name,out,c,mark:pt>=0.9?'◎':pt>=0.6?'○':pt>=0.3?'△':'×',hy,rv,lesson});
+ });
+}
+function judgedHtml(l){if(!l||!l.length)return '';
+ return '<h2>答え合わせ（2年前の新作は、その後どうなった？）</h2>'+l.map(r=>`<div class="tip"><b>${r.mark} ${r.name}</b>　結果は「<b>${r.out}</b>」。あなたの発売前の判断は「${DECN[r.c]}」でした。<br><small class="sub">発売前の情報：話題度 ${r.hy}・評判 ${r.rv}点 → ${r.lesson}</small></div>`).join('')}
+function eyeHtml(){const l=S.reviews||[],e=S.eye;if(!l.length)return '';
+ return `<h2>目利きの記録（的中率 ${Math.round(e.pts/e.n*100)}%・${e.n}作品）</h2><table><tr><th></th><th>タイトル</th><th>結果</th><th>発売前の判断</th><th>発売前の情報</th><th>学び</th></tr>`+
+  l.slice(0,30).map(r=>`<tr><td>${r.mark}</td><td>${r.name}</td><td>${r.out}</td><td>${DECN[r.c]}</td><td>話題度 ${r.hy}・評判 ${r.rv}点</td><td class="sub">${r.lesson}</td></tr>`).join('')+'</table><div class="sub">◎＝見事な判断　○＝まずまず　△＝いまひとつ　×＝読み違い。新作は発売から2年後に答え合わせされます。</div>'}
+
+/* ================= 引退時の成績表 ================= */
+function gradeCalc(){
+ const g=(v,th)=>{const i=th.findIndex(t=>v>=t);return 'SABCD'[i<0?4:i]};
+ const net=netWorth(),e=S.eye||{n:0,pts:0},loss=S.years.filter(y=>y.profit<0).length,avgRep=S.hist.reduce((s,h)=>s+h.rep,0)/Math.max(1,S.hist.length);
+ const r=[['資産力',g(net,[3e9,1e9,2e8,5e7]),`最終純資産 ${yen(net)}`],
+  ['目利き力',e.n>=3?g(e.pts/e.n,[0.8,0.68,0.55,0.4]):'－',e.n?`新作${e.n}本の判断の的中率 ${Math.round(e.pts/e.n*100)}%`:'判定できる新作がありませんでした'],
+  ['堅実さ',S.bankrupt?'D':g(-loss-(S.rescued?4:0),[-1,-3,-6,-10]),`赤字の年 ${loss}回${S.rescued?'・倒産寸前で救済1回':''}${S.bankrupt?'・倒産':''}`],
+  ['成長力',g(S.lv*2+S.branches,[9,6,4,2]),`${LV[S.lv].name}＋支店${S.branches}店`],
+  ['人気',g(avgRep,[78,65,52,40]),`40年間の平均評判 ${Math.round(avgRep)}`]];
+ const ord='SABCD－',best=r.slice().sort((a,b)=>ord.indexOf(a[1])-ord.indexOf(b[1]))[0];
+ const type=S.bankrupt?'志半ばで倒れた挑戦者':{'資産力':'お金を増やす天才','目利き力':'流行を見抜く目利き','堅実さ':'手堅い堅実経営者','成長力':'拡大路線の野心家','人気':'地元に愛された店長'}[best[0]];
+ return {r,type};
+}
+function gradeHtml(){const G=gradeCalc(),cl={S:'ac',A:'good',B:'',C:'sub',D:'bad','－':'sub'};
+ return `<h2>成績表　あなたは「${G.type}」タイプ</h2><table style="max-width:560px">`+G.r.map(v=>`<tr><td>${v[0]}</td><td><b class="${cl[v[1]]}" style="font-size:22px">${v[1]}</b></td><td class="sub">${v[2]}</td></tr>`).join('')+'</table><div class="sub">評価は S・A・B・C・D の5段階です。達成した年間目標：'+(S.mOk||0)+'／'+(S.mN||0)+'</div>'}
+
+/* ================= プレイヤー操作 ================= */
+function setOrder(id,v){const x=T(id);x.order=Math.max(0,Math.min(Math.floor(+v||0),allocOf(x)));updTotal()}
+function autoOrder(id){const x=T(id);let n=x.status==='pre'?estInit(x):Math.max(0,Math.round((x.need??x.lastDemand)*1.1)-x.stock);n=Math.min(Math.ceil(n/10)*10,allocOf(x));x.order=n;const e=$('o'+id);if(e)e.value=n;updTotal()}
+function autoAll(){S.titles.forEach(x=>{if(x.status==='active'&&x.pop>=8)autoOrder(x.id)});
+ const c=orderCost();if(c>S.cash){const f=Math.max(0,S.cash)/c;S.titles.forEach(x=>x.order=Math.floor(x.order*f/10)*10)} // 現金に収まるよう按分
+ render()}
+/* ---- かんたんモード：仕入れ量は4段階、値段・海外販売・スタッフ採用は自動 ---- */
+function recOf(x){return x.status==='pre'?Math.round(estInit(x)*0.7/10)*10:Math.max(0,Math.ceil(((x.need??x.lastDemand)*1.1-x.stock)/10)*10)}
+function applyEasy(){
+ if(!S||!S.easy||S.over)return;
+ S.titles.forEach(x=>{
+  if(x.status!=='pre'&&x.status!=='active'){x.order=0;return}
+  if(x.auto!==false)x.lvl=x.status==='pre'?1:(x.pop>=8?2:0); // 触っていないタイトルは店員のおすすめ
+  x.order=Math.min(allocOf(x),Math.round(recOf(x)*[0,0.6,1,1.5][x.lvl]/10)*10);
+  x.pm=(x.status==='active'&&x.stock>50&&x.stock>(x.need??x.lastDemand)*2.5)?0:1; // 在庫が余ったら自動でセール
+  if(S.overseas)x.osMode=1;
+ });
+ // 仕入れ代は「手持ち＋銀行から借りられる額」まで。足りない分は期末に自動で借りる
+ const c=orderCost(),budget=Math.max(0,S.cash)+creditRoom();S.scaled=false;
+ if(c>budget){const f=budget/c;S.titles.forEach(x=>x.order=Math.floor(x.order*f/10)*10);S.scaled=true}
+}
+function creditRoom(){return Math.max(0,loanLimit()-S.loan)}
+function fixedCost(){const p=S.pl;return p?p.wage+p.rent+p.other+p.ad:130*MAN}
+function taxDue(){return Math.max(0,S.yearPL-S.lossCarry)*0.3+Math.max(0,S.yearPL)*divRate()}
+// かんたんモードの資金繰り：仕入れに足りない分を借り、余裕ができたら返す
+function autoFinance(){
+ if(!S.easy)return;
+ const need=orderCost()-S.cash;
+ if(need>0){const b=Math.min(creditRoom(),Math.ceil(need/MAN/10)*10*MAN);if(b>0){S.loan+=b;S.cash+=b;addNews(`仕入れ資金が足りないため、銀行から ${yen(b)} を借りました（金利 年${(S.rate*100).toFixed(1)}%）。`,'ac')}}
+ else if(S.loan>0){const spare=S.cash-orderCost()-fixedCost()*3-taxDue();if(spare>50*MAN){const r=Math.min(S.loan,spare);S.loan-=r;S.cash-=r;addNews(`お金に余裕ができたので、借入を ${yen(r)} 返済しました。`,'good')}}
+}
+function autoStaff(){if(!S.easy)return;const c=20*MAN*S.infl;while(S.staff<reqStaff()&&S.cash-orderCost()>c){S.cash-=c;S.staff++}}
+function setLvl(id,l){const x=T(id);x.lvl=l;x.auto=false;render()}
+function resetAuto(){S.titles.forEach(x=>x.auto=true);render()}
+function toggleMode(){S.easy=!S.easy;save();render()}
+function popWord(p){return p>=60?'<b class="ac">大人気</b>':p>=35?'<b class="good">人気</b>':p>=15?'そこそこ':'<span class="sub">下火</span>'}
+// 店員のひとこと（プレイヤーにも見えている情報だけで判断する）
+function advise(x){
+ const g=gt(x.genre,S.t);let s;
+ const gs=g>1.12?`いま流行りの「${x.genre}」ジャンルです。`:g<0.88?`「${x.genre}」ジャンルは今は下火です。`:'';
+ if(x.status==='pre'){
+  const hy=x.h0*100,rv=reviewOf(x);
+  if(hy>=60&&rv>=62)s='話題も評判も上々！ 多めに仕入れても良さそうです。';
+  else if(hy>=60&&rv<52)s='話題は大きいですが評判はいまいち。発売直後だけのブームかも。少なめが安全です。';
+  else if(hy<40&&rv>=64)s='地味ですが評判は良いです。あとからじわじわ伸びるタイプかも。';
+  else if(hy<38&&rv<50)s='話題も評判もさびしいです。見送りも手です。';
+  else s='当たるかどうか読みにくいです。まずは少なめで様子を見ましょう。';
+  if(S.osHalf&&x.os)s+=x.fitJP>1?' 海外の感触では、日本でもウケそうです。':x.fitJP<0.7?' 海外では人気でも、日本には合わなそうです。':'';
+  return s+' '+gs+cfit(x);
+ }
+ const h=x.hist,d=h.length>1?h[h.length-1]-h[h.length-2]:0;
+ if(x.pop<8)s='ほとんど売れません。仕入れは止めて、残りは処分しましょう。';
+ else if(x.stock>50&&x.stock>(x.need??x.lastDemand)*2.5)s='在庫が余っています。セール価格にして売り切ります。';
+ else if(x.jpAge<=2&&d<-8)s='発売直後の熱が冷めてきました。ここからが本当の実力です。仕入れすぎ注意。';
+ else if(x.pop>=55)s='店の看板商品です。切らさないように！'+(d<-5?' ただ、勢いは少し落ちてきました。':'');
+ else if(d>4)s='人気が上がっています。多めでも大丈夫そうです。';
+ else if(d<-4)s='人気が落ちてきています。在庫を抱えないよう控えめに。';
+ else s='安定して売れています。';
+ if(allocOf(x)!==Infinity)s+=' 品薄で仕入れ数に上限があります。';
+ return s+(x.jpAge<4?' '+gs:'')+cfit(x);
+}
+function recommend(){
+ const req=reqStaff(),p=S.pl,N=LV[S.lv+1],up=upCost();
+ if(S.staff<req)return {t:`スタッフが${req-S.staff}人足りません。お店が回らないので、まず採用しましょう。`,b:`<button class="pri" onclick="staff(1)">1人採用する</button>`};
+ // 投資後も「増えた分を含む固定費の4期分＋今期の仕入れ代＋年末の税金」が残り、借金も無いときだけ勧める
+ const I=S.infl*MAN,L=LV[S.lv];
+ const tr4=S.hist.slice(-4).reduce((s,h)=>s+h.ord,0); // 直近1年が黒字のときだけ拡大を勧める
+ const safe=(c,extra=0)=>S.loan<=0&&S.hist.length>=2&&tr4>0&&S.cash-c>(fixedCost()+extra)*4+orderCost()+taxDue();
+ const upX=N?((N.rent-L.rent)*(S.rentK||1)+(N.req-L.req)*75)*I:0, brX=(160+4*75)*I;
+ const kx={online:[25+75,95+150],overseas:[30+75,370+300],research:[5,10,25],duel:[5,5,5]};
+ const inv=(k,why)=>S[k]<INV[k].max&&(k!=='overseas'||S.online)&&safe(invCost(k),((kx[k]||[])[S[k]]||0)*I)?{t:`「${INV[k].n}」がおすすめです。${why}`,b:`<button class="pri" onclick="invest('${k}')">投資する ${yen(invCost(k))}</button>`}:null;
+ if(!S.conceptSet){const W=S.W,k=W.aud<0?1:W.aud>0?2:W.collK>1?3:S.origin===3?2:S.origin===6?3:1;
+  return {t:`お店のコンセプト（どんなお客さん向けの店にするか）を決めましょう。この街と店長の経歴なら「${CONCEPT[k].n}」が合いそうです。最初の1回は無料です。`,b:`<button class="pri" onclick="setConcept(${k})">「${CONCEPT[k].n}」にする</button> <button onclick="setConcept(0)">バランス型のままにする</button>`}}
+ const h3=S.hist.slice(-3);
+ const losing=h3.length===3&&h3.every(h=>h.ord<0)&&S.t>=(S.noCl||0);
+ if(!S.branches&&S.lv>0&&losing&&S.loan>0)return {t:'赤字が続き、借金も増えています。本店をひとまわり小さくして、家賃と給料の負担を軽くしましょう。',b:`<button class="pri" onclick="downsize()">本店を縮小する</button>`};
+ if(S.branches>0&&losing)return {t:'赤字が続いて、お金が減っています。支店を1つ閉めて、家賃と給料の負担を軽くしましょう。景気が戻ればまた出店できます。',b:`<button class="pri" onclick="closeBranch()">支店を1つ閉める</button>`};
+ const upg=()=>N&&safe(up,upX)?{t:`お店を「${N.name}」に広げましょう。売れる量も来てくれるお客さんの範囲も増えます（家賃と必要スタッフも増えます）。`,b:`<button class="pri" onclick="upgrade()">拡張する ${yen(up)}</button>`}:null;
+ const br=()=>S.lv>=1&&S.t>=(S.noBr||0)&&S.branches<S.lv*2&&safe(branchCost(),brX)?{t:'支店を出して、新しい地域のお客さんを取りに行きましょう。',b:`<button class="pri" onclick="addBranch()">出店する ${yen(branchCost())}</button>`}:null;
+ const sr=()=>{const c=(S.cands||[])[0];return c&&(S.stars||[]).length<starSlots()&&safe(starCost(),40*I/MAN*MAN)?{t:`名物スタッフ「${c.name}」（${STAR[c.k].n}）を雇いましょう。${STAR[c.k].d}。`,b:`<button class="pri" onclick="hireStar(0)">雇う ${yen(starCost())}</button>`}:null};
+ const r=(p&&p.capF<1&&upg())||(S.duel<1&&inv('duel','対戦できる店にはお客さんが集まります。'))||(S.research<1&&inv('research','新作の当たり外れが見抜きやすくなります。'))
+  ||(S.singles<1&&inv('singles','箱が売れるほど、バラ売りの利益も上乗せされます。'))||upg()||(S.online<1&&inv('online','お店に来られない人にも売れるようになります。'))
+  ||inv('training','接客が良くなり、評判が上がります。')||inv('duel','対戦席を増やして、もっと集客しましょう。')||br()||inv('singles','バラ売りの利益がさらに増えます。')
+  ||inv('research','新作の見極めがさらに正確になります。')||inv('online','通販の販売力が3倍になります。')||inv('overseas','海外で人気のタイトルを輸出できます。')||sr();
+ return r||{t:`今はお金を貯める時期です。${N?`次の目標は「${N.name}」への拡張（${yen(up)}）。`:'手元資金を厚くして、不況に備えましょう。'}`,b:''};
+}
+function updTotal(){const e=$('ototal');if(!e)return;const c=orderCost();e.innerHTML=`発注合計 <b class="${c>S.cash?'bad':''}">${yen(c)}</b> ／ 現金 ${yen(S.cash)}`}
+function liquidate(id,ok){const x=T(id);if(!x.stock)return;
+ const ended=x.status==='ended', p=ended?vintage(x):Math.round(x.cost*(M().liq||0.35));
+ if(!ok)return ask(`「${x.name}」の在庫 ${x.stock}箱 を1箱 ${p.toLocaleString()}円（仕入れ値 ${Math.round(x.avgCost).toLocaleString()}円）で${ended?'コレクターに売却':'業者に処分'}しますか？`,()=>liquidate(id,true));
+ const rev=x.stock*p;S.cash+=rev;S.q.liqRev+=rev;S.q.liqCogs+=x.stock*x.avgCost;x.stock=0;save();render()}
+function upgrade(){const n=LV[S.lv+1];if(!n)return;const c=upCost();if(S.cash<c)return say('資金が足りません');S.cash-=c;S.asset+=c;S.lv++;S.invN=(S.invN||0)+1;addNews(`店舗を「${n.name}」に拡張しました！`,'good');save();render()}
+function branchCost(){return Math.round(3000*S.infl*(M().brCost||1))*MAN}
+function upCost(){const n=LV[S.lv+1];return n?Math.round(n.cost*S.infl*(M().upCost||1))*MAN:0}
+function addBranch(){const c=branchCost();if(S.cash<c)return say('資金が足りません');S.cash-=c;S.asset+=c;S.branches++;S.invN=(S.invN||0)+1;addNews(`支店 ${S.branches}号店を出店しました！`,'good');save();render()}
+function closeBranch(ok){if(!S.branches)return;if(!ok)return ask('支店を1つ閉めますか？ 家賃と人件費が減りますが、出店にかけたお金は戻りません。',()=>closeBranch(true));
+ S.branches--;S.noBr=S.t+12;S.noCl=S.t+3;S.asset=Math.max(0,S.asset-branchCost()*0.4);S.staff=Math.max(1,Math.min(S.staff,reqStaff()));addNews(`支店を1つ閉めました（残り${S.branches}店）。固定費を減らして立て直します。`,'ac');save();render()}
+function downsize(ok){if(S.lv<1||S.branches)return;if(!ok)return ask(`本店を「${LV[S.lv-1].name}」に縮小しますか？ 家賃と必要スタッフが減りますが、拡張にかけたお金は戻りません。`,()=>downsize(true));
+ S.asset=Math.max(0,S.asset-LV[S.lv].cost*MAN*0.4);S.lv--;S.noCl=S.t+4;S.staff=Math.max(1,Math.min(S.staff,reqStaff()));addNews(`本店を「${LV[S.lv].name}」に縮小しました。身軽になって立て直します。`,'ac');save();render()}
+function buyout(){const o=S.offer;if(!o)return;if(S.cash<o.price)return say('資金が足りません');S.cash-=o.price;S.asset+=o.price;S.branches++;S.invN=(S.invN||0)+1;S.offer=null;addNews(`${o.name}の跡地を買収し、支店にしました！`,'good');save();render()}
+function invCost(k){return Math.round(INV[k].cost[S[k]]*S.infl*(k==='overseas'?(M().osInv||1):1)*(k==='online'||k==='overseas'?(M().netInv||1):1))*MAN}
+function invest(k){if(S[k]>=INV[k].max)return;if(k==='overseas'&&!S.online)return say('先に通販サイトが必要です');const c=invCost(k);if(S.cash<c)return say('資金が足りません');S.cash-=c;S.asset+=c;S[k]++;S.invN=(S.invN||0)+1;addNews(`${INV[k].n} を Lv${S[k]} にしました。`,'good');save();render()}
+function staff(d){if(d>0){const c=20*MAN*S.infl;if(S.cash<c)return say('採用費が足りません');S.cash-=c}S.staff=Math.max(1,S.staff+d);save();render()}
+function borrow(d){d*=MAN;if(d>0){const room=loanLimit()-S.loan;d=Math.min(d,room);if(d<=0)return say('借入枠がいっぱいです');S.loan+=d;S.cash+=d}else{d=Math.min(-d,S.loan,S.cash);S.loan-=d;S.cash-=d}save();render()}
+
+/* ================= 描画 ================= */
+function spark(a,c='#4fc3f7',w=90,h=24){if(!a.length)return '';const n=a.slice(-16);
+ const pts=n.map((v,i)=>`${(n.length>1?i/(n.length-1)*w:w/2).toFixed(1)},${(h-2-clamp(v,0,100)/100*(h-4)).toFixed(1)}`).join(' ');
+ return `<svg width="${w}" height="${h}" style="vertical-align:middle"><polyline points="${pts}" fill="none" stroke="${c}" stroke-width="1.5"/></svg>`}
+function chart(series,w=700,h=190,fmt=v=>Math.round(v)){
+ const all=series.flatMap(s=>s.d);if(!all.length)return '<div class="sub">まだデータがありません</div>';
+ const mn=Math.min(0,...all),mx=Math.max(1,...all),n=Math.max(...series.map(s=>s.d.length));
+ const X=i=>60+(n>1?i/(n-1):0.5)*(w-70),Y=v=>h-18-(v-mn)/(mx-mn)*(h-32);
+ let g=`<svg viewBox="0 0 ${w} ${h}" style="width:100%;max-width:${w}px"><line x1="60" x2="${w-10}" y1="${Y(0)}" y2="${Y(0)}" stroke="#55607a"/>
+ <text x="56" y="${Y(mx)+4}" fill="#9aa6c0" font-size="11" text-anchor="end">${fmt(mx)}</text><text x="56" y="${Y(mn)+4}" fill="#9aa6c0" font-size="11" text-anchor="end">${fmt(mn)}</text>`;
+ series.forEach((s,k)=>{g+=`<polyline points="${s.d.map((v,i)=>X(i).toFixed(1)+','+Y(v).toFixed(1)).join(' ')}" fill="none" stroke="${s.c}" stroke-width="2"/><text x="${70+k*130}" y="12" fill="${s.c}" font-size="12">■ ${s.n}</text>`});
+ return g+'</svg>'}
+function trend(x){const h=x.hist;if(h.length<2)return '';const d=h[h.length-1]-h[h.length-2];return d>3?'<span class="good">▲</span>':d<-3?'<span class="bad">▼</span>':'<span class="sub">→</span>'}
+function envTxt(){const e=S.econ,b=S.boom;return {e:e>1.06?'好況':e<0.92?'不況':'普通',b:b>1.2?'ブーム':b<0.85?'冬の時代':'平常'}}
+
+function render(){
+ if(!S)return titleScreen();
+ applyEasy();const step=S.step||4;
+ const y=Math.floor(S.t/4)+1,qi=S.t%4,ev=envTxt(),nw=netWorth();
+ const tabs=[['shop','仕入れ・販売'],['market','市場・ライバル'],['invest','店舗・投資'],['report','決算'],['news','ニュース'],['help','遊び方']];
+ $('app').innerHTML=`<div id="top">
+  <div class="st"><small>${S.shop}（店長 ${Math.min(60,20+Math.floor(S.t/4))}歳）</small><b>${Math.min(y,40)}年目${step<4?' '+QL[qi]:''}</b></div>
+  <div class="st"><small>${term('cash','現金')}</small><b class="${col(S.cash)}">${yen(S.cash)}</b></div>
+  <div class="st"><small>${term('loan','借入')}</small><b>${yen(S.loan)}</b></div>
+  <div class="st"><small>${term('net','純資産')}</small><b class="${col(nw)}">${yen(nw)}</b></div>
+  <div class="st"><small>${term('rep','評判')}</small><b>${Math.round(S.rep)}</b></div>
+  <div class="st"><small>店舗</small><b>${LV[S.lv].name}${S.branches?'＋支店'+S.branches:''}</b></div>
+  <div class="st"><small>${term('env','景気／業界')}</small><b>${ev.e}／${ev.b}</b></div>
+  <div class="st"><small>${term('fx','為替')}</small><b>1$=${Math.round(S.fx)}円</b></div>
+  <div class="sp"></div>
+  <div class="st" style="min-width:150px"><small>残り ${Math.ceil((QN-S.t)/step)} ターン</small><div class="bar"><i style="width:${S.t/QN*100}%"></i></div></div>
+  <div class="actions"><button onclick="toggleMode()" title="操作モードを切り替えます">${S.easy?'かんたん':'くわしい'}モード ⇄</button>
+  ${S.over?'<button class="pri" onclick="showEnd()">結果を見る</button>':'<button class="pri" onclick="endTurn()">'+nextLabel()+' ▶</button>'}</div>
+ </div>
+ <div id="tabs">${tabs.map(([k,n])=>`<button class="${tab===k?'on':''}" onclick="tab='${k}';render()">${n}</button>`).join('')}</div>
+ <div id="main">${({shop:S.easy?vShopEasy:vShop,market:vMarket,invest:vInvest,report:vReport,news:vNews,help:vHelp})[tab]()}</div>`;
+ updTotal();
+}
+function badges(x){let b='';if(x.status==='pre')b+='<span class="badge b-new">新作・予約</span>';if(x.os)b+='<span class="badge b-os">海外発</span>';
+ if(allocOf(x)!==Infinity)b+='<span class="badge b-lim">品薄・割当制</span>';if(x.reprint>0)b+='<span class="badge b-re">再販中</span>';if(x.status==='ended')b+='<span class="badge b-end">絶版</span>';return b}
+function vShop(){
+ const list=S.titles.filter(x=>x.status==='pre'||x.status==='active').sort((a,b)=>(a.status==='pre'?-1:0)-(b.status==='pre'?-1:0)||b.pop-a.pop);
+ const ended=S.titles.filter(x=>x.status==='ended'&&x.stock>0);
+ const sh=share();
+ let h=yearPanel()+`<h2>仕入れと販売価格（今期の発注）</h2>
+ <div class="sub" style="margin-bottom:8px">表示の人気は<b>直近3か月</b>の実績です。${(S.step||4)>1?'入力した数は最初の3か月分の発注です。残りの期間は、発注したタイトルに限り、売れた分を自動で補充します。':''}今期の人気は発注後に決まります。現在のシェア見込み ${(sh*100).toFixed(0)}%、売場の販売上限 ${capacity().toLocaleString()}箱／期。</div>
+ <table><tr><th>タイトル</th><th>人気(前期)</th><th class="r">在庫</th><th class="r">前期 需要／販売</th><th class="r">仕入値／定価</th><th>発注(箱)</th><th>販売価格</th>${S.overseas?'<th>海外</th>':''}<th></th></tr>`;
+ list.forEach(x=>{
+  const al=allocOf(x), pre=x.status==='pre';
+  h+=`<tr><td><a class="t" onclick="detail(${x.id})">${x.name}</a>${badges(x)}<br><small class="sub">${x.pub}</small></td>
+  <td>${pre?`<span class="sub">発売前</span> 話題度 <b>${Math.round(x.h0*100)}</b>`:`<b>${Math.round(x.pop)}</b> ${trend(x)} ${spark(x.hist)}`}</td>
+  <td class="r">${x.stock.toLocaleString()}</td>
+  <td class="r">${pre?`<span class="sub">初動目安 ${estInit(x).toLocaleString()}</span>`:`${x.lastDemand.toLocaleString()}／${x.lastSold.toLocaleString()}`}</td>
+  <td class="r">${x.cost.toLocaleString()}／${x.msrp.toLocaleString()}</td>
+  <td><input type="number" min="0" step="50" id="o${x.id}" value="${x.order}" oninput="setOrder(${x.id},this.value)" onchange="this.value=T(${x.id}).order">
+   <button class="sm" onclick="autoOrder(${x.id})">${pre?'目安':'需要分'}</button>${al!==Infinity?`<br><small class="bad">上限 ${al.toLocaleString()}箱</small>`:''}</td>
+  <td><select onchange="T(${x.id}).pm=+this.value">${PM.map((p,i)=>`<option value="${i}" ${x.pm===i?'selected':''}>${p.n}</option>`).join('')}</select></td>
+  ${S.overseas?`<td>${x.popO>0?`<select onchange="T(${x.id}).osMode=+this.value">${['売らない','余りを海外へ','海外優先'].map((n,i)=>`<option value="${i}" ${x.osMode===i?'selected':''}>${n}</option>`).join('')}</select><br><small class="sub">海外人気 ${Math.round(x.popO)}</small>`:'<span class="sub">未展開</span>'}</td>`:''}
+  <td>${x.stock&&!pre?`<button class="sm" onclick="liquidate(${x.id})">在庫処分</button>`:''}</td></tr>`;
+ });
+ h+=`</table><div style="margin-top:10px;display:flex;gap:12px;align-items:center;flex-wrap:wrap"><button onclick="autoAll()">発売中タイトルをまとめて「需要分」発注</button><span id="ototal"></span></div>`;
+ if(ended.length){h+=`<h2>絶版在庫（コレクター向け）</h2><table><tr><th>タイトル</th><th class="r">在庫</th><th class="r">仕入値</th><th class="r">現在の買取相場</th><th></th></tr>`+
+  ended.map(x=>{const v=vintage(x);return `<tr><td><a class="t" onclick="detail(${x.id})">${x.name}</a><span class="badge b-end">絶版 ${Math.floor((S.t-x.endedT)/4)}年</span></td><td class="r">${x.stock.toLocaleString()}</td><td class="r">${Math.round(x.avgCost).toLocaleString()}</td><td class="r ${v>=x.avgCost?'good':'bad'}">${v.toLocaleString()}円</td><td><button class="sm" onclick="liquidate(${x.id})">売却</button></td></tr>`}).join('')+'</table><div class="sub">名作だった絶版品は年月とともに値上がりします。駄作はほぼ紙くずです。</div>'}
+ return h;
+}
+function vShopEasy(){
+ const list=S.titles.filter(x=>x.status==='pre'||x.status==='active').sort((a,b)=>(a.status==='pre'?-1:0)-(b.status==='pre'?-1:0)||b.pop-a.pop);
+ const ended=S.titles.filter(x=>x.status==='ended'&&x.stock>0);
+ const LB=['仕入れない','少なめ','ふつう','多め'];
+ let h=yearPanel()+`<h2>今期の仕入れを決めよう</h2>
+ <div class="sub" style="margin-bottom:6px">タイトルごとに仕入れる量を選んで、「${nextLabel()}」ボタンを押すだけ。迷ったら店員のおすすめのままで大丈夫です。値段付けは店員が自動でやります。</div>`;
+ list.forEach(x=>{
+  const pre=x.status==='pre',h_=x.hist,d=h_.length>1?h_[h_.length-1]-h_[h_.length-2]:0;
+  h+=`<div class="erow"><div><a class="t" onclick="detail(${x.id})">${x.name}</a>${badges(x)}<br><small class="sub">${x.genre}｜${x.pub}</small></div>
+  <div>${pre?`${term('hype','話題度')} <b>${Math.round(x.h0*100)}</b>　${term('review','評判')} <b>${reviewOf(x)}点</b><br><small class="sub">来期発売</small>`
+   :`${popWord(x.pop)} ${d>3?'<span class="good">▲上昇中</span>':d<-3?'<span class="bad">▼下降中</span>':''}<br>${spark(x.hist,'#ffb84d',110)}<br><small class="sub">在庫 ${x.stock.toLocaleString()}箱${x.pm===0?'・<span class="ac">セール中</span>':''}</small>`}</div>
+  <div class="say">🧑‍💼 ${advise(x)}</div>
+  <div style="text-align:right"><div class="seg">${LB.map((n,i)=>`<button class="${x.lvl===i?'on':''}" onclick="setLvl(${x.id},${i})">${n}</button>`).join('')}</div>
+   <br><small class="sub">${x.order.toLocaleString()}箱・${yen(x.order*x.cost)}</small>${x.stock&&!pre&&x.pop<8?` <button class="sm" onclick="liquidate(${x.id})">在庫を処分</button>`:''}</div></div>`;
+ });
+ const c=orderCost();
+ h+=`<div style="margin-top:12px;display:flex;gap:14px;align-items:center;flex-wrap:wrap"><button onclick="resetAuto()">ぜんぶ店員におまかせ</button>
+  <span>今期の仕入れ代 <b>${yen(c)}</b> ／ 手持ちのお金 ${yen(S.cash)}</span>${c>S.cash?`<span class="ac">足りない ${yen(c-S.cash)} は銀行から自動で借ります</span>`:''}${S.scaled?'<span class="bad">借りられる額を超えるので、仕入れを自動で減らしています</span>':''}${taxDue()>0?`<span class="sub">年末に払う税金の見込み ${yen(taxDue())}</span>`:''}</div>`;
+ const rc=recommend();
+ h+=`<div class="tip" style="margin-top:12px">🧑‍💼 お店づくりのおすすめ：${rc.t} ${rc.b}</div>`;
+ return h+vEnded(ended);
+}
+function vEnded(ended){
+ if(!ended.length)return '';
+ return `<h2>絶版になった在庫（コレクターに売れます）</h2><table><tr><th>タイトル</th><th class="r">在庫</th><th class="r">仕入値</th><th class="r">いまの買取相場</th><th></th></tr>`+
+  ended.map(x=>{const v=vintage(x);return `<tr><td><a class="t" onclick="detail(${x.id})">${x.name}</a><span class="badge b-end">絶版 ${Math.floor((S.t-x.endedT)/4)}年</span></td><td class="r">${x.stock.toLocaleString()}</td><td class="r">${Math.round(x.avgCost).toLocaleString()}</td><td class="r ${v>=x.avgCost?'good':'bad'}">${v.toLocaleString()}円</td><td><button class="sm" onclick="liquidate(${x.id})">売却</button></td></tr>`}).join('')+'</table><div class="sub">名作だった絶版品は年月とともに値上がりします。そうでないものは値が付きません。</div>';
+}
+function easyReport(p){
+ const fix=p.wage+p.rent+p.ad+p.other+p.dep+p.interest;
+ return `<div style="text-align:center;font-size:16px;margin-bottom:6px">${['','今期','この半年','','今年'][S.step||4]}のもうけ<br><b class="${col(p.net)}" style="font-size:30px">${p.net>=0?'+':''}${yen(p.net)}</b></div>
+ <table class="pl" style="max-width:420px">
+ <tr><td>お客さんに売れた金額 <small class="sub">（${term('rev','売上',p)}）</small></td><td class="r">${yen(p.rev)}</td></tr>
+ <tr><td>売れた商品の仕入れ代 <small class="sub">（${term('cogs','原価',p)}）</small></td><td class="r">${yen(-p.cogs)}</td></tr>
+ <tr><td>家賃・給料などの経費 <small class="sub">（${term('fixed','固定費')}）</small></td><td class="r">${yen(-fix)}</td></tr>
+ ${p.tax?`<tr><td>${p.div?'税金と投資家への配当':'税金'} <small class="sub">（年1回）</small></td><td class="r">${yen(-p.tax)}</td></tr>`:''}
+ <tr class="tot"><td>残ったお金 <small class="sub">（${term('netp','純利益',p)}）</small></td><td class="r ${col(p.net)}">${yen(p.net)}</td></tr></table>
+ <details style="margin-top:8px"><summary class="sub" style="cursor:pointer">くわしい決算書を見る</summary>${plTable(p)}</details>`;
+}
+function vMarket(){
+ const sh=share(),A=attract();
+ let h=`<h2>${S.W.town}のカードゲーム事情</h2><div class="card">${S.W.traits.map(t=>`<div><b class="ac">${t.n}</b>　<span class="sub">${t.d}</span></div>`).join('')}<div style="margin-top:6px">いまの流行ジャンル：${genreHtml()}</div><div class="sub">流行はゲームごとに違い、年月とともに入れ替わります。流行ジャンルのタイトルは人気が出やすくなります。</div></div><h2>ライバル店と市場シェア</h2><table><tr><th>店</th><th>タイプ</th><th>集客力</th><th>状況</th></tr>
+ <tr><td><b class="ac">${S.shop}（あなた）</b></td><td>${LV[S.lv].name}</td><td>${Math.round(A)} <small class="sub">(シェア ${(sh*100).toFixed(0)}%)</small></td><td></td></tr>`+
+ S.rivals.map(r=>`<tr><td>${r.name}</td><td>${r.type}</td><td>${r.alive?Math.round(r.str*Math.pow(areaMult(),0.75)):'-'}</td><td>${!r.alive?'<span class="sub">閉店</span>':r.war>0?'<span class="bad">値下げセール中</span>':'営業中'}</td></tr>`).join('')+'</table>';
+ if(S.offer)h+=`<div class="tip">閉店した ${S.offer.name} の跡地を <b>${yen(S.offer.price)}</b> で買収できます（通常の出店は ${yen(branchCost())}）。 <button onclick="buyout()">買収する</button></div>`;
+ h+=`<div class="sub">店を大きくすると商圏が広がり、より多くのライバルと戦うことになります。</div>`;
+ const grp=[['予約受付中の新作',x=>x.status==='pre'],['国内で発売中',x=>x.status==='active'],['海外のみ（日本未上陸）',x=>x.status==='os']];
+ grp.forEach(([n,f])=>{const l=S.titles.filter(f).sort((a,b)=>b.pop-a.pop);if(!l.length)return;
+  h+=`<h2>${n}</h2><div class="grid">`+l.map(x=>`<div class="card"><h3><a class="t" onclick="detail(${x.id})">${x.name}</a>${badges(x)}</h3>
+   <div class="sub">${x.genre}｜${x.pub} ${stars(x.pubRep)}</div>
+   <div>難易度 ${stars(x.diff)}　レア${x.nt}段階</div>
+   <div>話題度 <b>${Math.round(x.h0*100)}</b>　先行レビュー <b>${reviewOf(x)}点</b></div>
+   ${x.hist.length?`<div>国内人気 <b>${Math.round(x.pop)}</b> ${trend(x)} ${spark(x.hist,'#ffb84d',120)}</div>`:''}
+   ${x.histO.length?`<div>海外人気 <b>${Math.round(x.popO)}</b> ${spark(x.histO,'#4fc3f7',120)}</div>`:''}</div>`).join('')+'</div>'});
+ return h;
+}
+function vInvest(){
+ const L=LV[S.lv],N=LV[S.lv+1],req=reqStaff(),lim=loanLimit();
+ const rc=recommend();
+ let h=`<div class="tip" style="font-size:15px">🧑‍💼 店員のおすすめ：${rc.t} ${rc.b}</div><div class="card"><b>店長の経歴：${ORIGINS[S.origin].n}</b>${traitHtml(ORIGINS[S.origin])}</div><h2>店舗</h2><div class="grid">
+ <div class="card"><h3>本店：${L.name}</h3><div>家賃 ${yen(L.rent*(S.rentK||1)*MAN*S.infl)}／期　販売上限 ${L.cap.toLocaleString()}箱　商圏 ×${L.area}</div>
+  ${S.lv>0&&!S.branches?'<button class="sm" onclick="downsize()">本店を縮小する</button>':''}${N?`<div style="margin-top:6px">次：<b>${N.name}</b>（家賃 ${yen(N.rent*MAN*S.infl)}、上限 ${N.cap.toLocaleString()}箱、商圏 ×${N.area}、必要スタッフ ${N.req}人）</div><button onclick="upgrade()" ${S.cash<upCost()?'disabled':''}>拡張する ${yen(upCost())}</button>`:'<div class="good">最大規模です</div>'}</div>
+ <div class="card"><h3>支店：${S.branches}店</h3><div>1店ごとに 家賃 ${yen(160*MAN*S.infl)}／期、スタッフ4人、販売上限+5,000箱、商圏+1.0</div>
+  ${S.lv>=1?(S.branches<S.lv*2?`<button onclick="addBranch()" ${S.cash<branchCost()?'disabled':''}>出店する ${yen(branchCost())}</button>`:'<div class="sub">本店を拡張するとさらに出店できます</div>'):'<div class="sub">中型店以上で出店できます</div>'}${S.branches?' <button onclick="closeBranch()">1店閉める</button>':''}</div>
+ <div class="card"><h3>スタッフ：${S.staff}人 <small class="${S.staff<req?'bad':'good'}">(必要 ${req}人)</small></h3><div>給与 1人 ${yen(75*MAN*S.infl)}／期。採用費 ${yen(20*MAN*S.infl)}。不足すると販売上限・集客・評判が落ちます。</div>
+  <button onclick="staff(-1)">− 減らす</button> <button onclick="staff(1)">＋ 採用</button></div>
+ <div class="card"><h3>広告宣伝費（毎期）</h3><div>集客力を上げます。効果は金額を増やすほど鈍くなります。</div>
+  <select onchange="S.ad=+this.value*MAN;save();render()">${ADS.map(a=>`<option value="${a}" ${S.ad===a*MAN?'selected':''}>${a?a+'万円':'なし'}</option>`).join('')}</select> <small class="sub">現在の効果 ×${(1+0.22*(M().ad||1)*Math.log2(1+S.ad/(20*MAN))).toFixed(2)}</small></div>
+ </div><h2>設備・事業への投資</h2><div class="grid">`;
+ Object.keys(INV).forEach(k=>{const v=INV[k],lv=S[k];h+=`<div class="card"><h3>${v.n} <small class="ac">Lv${lv}/${v.max}</small></h3><div class="sub">${v.d}</div>
+  ${lv<v.max?`<button onclick="invest('${k}')" ${S.cash<invCost(k)?'disabled':''}>Lv${lv+1}にする ${yen(invCost(k))}</button>`:'<div class="good">最大です</div>'}</div>`});
+ h+=`</div>${conceptHtml()}${starsHtml()}<h2>銀行借入</h2><div class="card"><div>借入残高 <b>${yen(S.loan)}</b> ／ 借入枠 ${yen(lim)}　金利 年${(S.rate*100).toFixed(1)}%（毎期 ${yen(S.loan*S.rate/4)} の利息）</div>
+  <div class="sub">借入枠は「設備の資産価値」「直近1年の利益」「売上の規模」で決まります。儲かっている会社ほど借りやすくなります。</div>
+  <button onclick="borrow(100)">100万借りる</button> <button onclick="borrow(1000)">1000万借りる</button> <button onclick="borrow(10000)">1億借りる</button>
+  <button onclick="borrow(-100)">100万返す</button> <button onclick="borrow(-1000)">1000万返す</button> <button onclick="borrow(-1e9)">全額返す</button></div>`;
+ return h;
+}
+function plTable(p){
+ const row=(n,v,c='')=>`<tr class="${c}"><td>${n}</td><td class="r ${c&&v<0?'bad':''}">${yen(v)}</td></tr>`;
+ return `<table class="pl" style="max-width:420px">${row(term('rev','売上高',p),p.rev)}
+ <tr><td class="sub" colspan="2">　店舗 ${yen(p.store)}／通販 ${yen(p.online)}／海外 ${yen(p.os)}／シングル ${yen(p.singles)}${p.liq?`／処分損益 ${yen(p.liq)}`:''}</td></tr>
+ ${row(term('cogs','売上原価',p),-p.cogs)}${row(term('gross','粗利益',p)+'（粗利率 '+(p.rev?Math.round(p.gross/p.rev*100):0)+'%）',p.gross,'tot')}
+ ${row('人件費',-p.wage)}${row('家賃',-p.rent)}${row('広告費',-p.ad)}${row('その他経費',-p.other)}${row(term('dep','減価償却費',p),-p.dep)}${row(term('op','営業利益',p),p.op,'tot')}
+ ${row('支払利息',-p.interest)}${row(term('ord','経常利益',p),p.ord,'tot')}${p.tax?row(p.div?'法人税＋投資家への配当':'法人税（年1回・利益の30%）',-p.tax):''}${row(term('netp','純利益',p),p.net,'tot')}</table>`}
+function tips(p){
+ p=S.pl;const t=[],inv=invValue(); // 助言は常に直近3か月の数字で判断する
+ if(p.fill<0.75)t.push('欠品が多く、買いに来た客を逃しています。売れ筋は多めに仕入れましょう（機会損失）。欠品は評判も下げます。');
+ if(p.capF<1)t.push('売場が手狭で、需要をさばき切れていません。店舗の拡張かスタッフ増員の検討時期です。');
+ if(p.cogs>0&&inv>p.cogs*3)t.push('在庫が売上原価の3期分以上あります。在庫は「寝ているお金」。人気が落ちる前に特価や処分で現金に戻しましょう（在庫回転率）。');
+ if(S.staff<reqStaff())t.push('スタッフが足りていません。サービス低下で販売上限と評判が落ちています。');
+ if(p.op<0&&p.gross>0)t.push('粗利は出ていますが固定費（家賃・人件費）を賄えていません。売上を増やすか固定費を下げる必要があります（損益分岐点）。');
+ if(S.loan>0&&S.cash>S.loan*2)t.push('現金に余裕があります。借入を返して利息を減らすか、次の投資に回しましょう。');
+ if(S.cash<p.wage+p.rent)t.push('手元資金が1期分の固定費を下回っています。黒字でも資金が尽きれば倒産します（資金繰り）。');
+ if(p.share<0.2)t.push('シェアが低めです。評判・広告・デュエルスペースで集客力を上げましょう。');
+ if(S.titles.some(x=>x.status==='active'&&x.pm===3&&x.reprint>0))t.push('再販中のタイトルにプレ値を付けています。相場が戻っているので売れません。');
+ if(!t.length)t.push('経営は安定しています。次の成長投資を検討しましょう。');
+ return t.slice(0,3);
+}
+function vReport(){
+ if(!S.pl)return '<div class="sub">最初の四半期を終えると決算が表示されます。</div>';
+ const p=S.pl,H=S.hist;
+ let h=`<h2>直近の四半期決算（${Math.floor(p.t/4)+1}年目 ${QL[p.t%4]}）</h2><div style="display:flex;gap:20px;flex-wrap:wrap"><div>${plTable(p)}</div>
+ <div style="flex:1;min-width:260px"><div class="kv"><div>販売数</div><div>${p.boxes.toLocaleString()}箱</div><div>欠品なし率</div><div>${Math.round(p.fill*100)}%</div><div>シェア</div><div>${Math.round(p.share*100)}%</div>
+ <div>在庫評価額</div><div>${yen(invValue())}</div><div>設備の資産価値</div><div>${yen(S.asset)}</div><div>累計純利益</div><div>${yen(S.cumProfit)}</div><div>今年度の利益</div><div>${yen(S.yearPL)}</div></div>
+ ${tips(p).map(s=>`<div class="tip">💡 ${s}</div>`).join('')}</div></div>
+ <h2>純資産と現金の推移</h2>${chart([{d:H.map(x=>x.net/MAN),c:'#ffb84d',n:'純資産(万円)'},{d:H.map(x=>x.cash/MAN),c:'#4fc3f7',n:'現金(万円)'}],700,190,v=>Math.round(v).toLocaleString())}
+ <h2>四半期の売上と経常利益</h2>${chart([{d:H.map(x=>x.rev/MAN),c:'#5fd38d',n:'売上(万円)'},{d:H.map(x=>x.ord/MAN),c:'#ff6b6b',n:'経常利益(万円)'}],700,190,v=>Math.round(v).toLocaleString())}`;
+ h+=eyeHtml();
+ if(S.years.length)h+=`<h2>年度別成績</h2><table style="max-width:520px"><tr><th>年度</th><th class="r">経常利益</th><th class="r">法人税</th><th class="r">期末純資産</th></tr>`+S.years.slice().reverse().map(y=>`<tr><td>${y.y}年目</td><td class="r ${col(y.profit)}">${yen(y.profit)}</td><td class="r">${yen(y.tax)}</td><td class="r">${yen(y.net)}</td></tr>`).join('')+'</table>';
+ return h;
+}
+function vNews(){return '<h2>ニュース</h2>'+S.news.map(n=>`<div class="news ${n.cls}"><small class="sub">${Math.floor(n.t/4)+1}年目 ${QL[n.t%4]}</small>　${n.s}</div>`).join('')}
+function vHelp(){return `<h2>このゲームについて</h2>
+<p>あなたはカードショップの店長です。<b>40年（160四半期）</b>経営して、最終的な<b>純資産</b>（現金＋在庫＋設備−借金）を競います。</p>
+<h2>操作モード</h2>
+<p>画面右上のボタンで切り替えられます。<b>かんたんモード</b>は仕入れ量を4段階から選ぶだけで、値段付け・スタッフ採用・海外販売は店員が自動でやってくれます。<b>くわしいモード</b>は発注数や販売価格をすべて自分で決められます。</p>
+<h2>1期の流れ（くわしいモード）</h2>
+<p>①「仕入れ・販売」で各タイトルの発注数と販売価格を決める → ②必要なら「店舗・投資」で投資 → ③「次の四半期へ」。発注した商品はその期のうちに届いて販売されます。売れ残りは在庫として残ります。</p>
+<h2>流行を見抜く</h2>
+<p>新しいカードゲームは自動生成され、次々に登場します。見えるのは<b>話題度</b>（正確）と<b>先行レビュー</b>（誤差あり）、ルール難易度、レアリティ構成、メーカーの実績です。</p>
+<ul><li><b>話題度</b>が高いと発売直後は売れますが、中身が伴わないとすぐ失速します。</li>
+<li><b>先行レビュー</b>は中身の目安。60点以上は良作、70点以上は名作候補。市場調査に投資すると誤差が小さくなります。</li>
+<li><b>難易度</b>が低いほど早く広まり、高いほど立ち上がりは遅いものの長く遊ばれる傾向があります。</li>
+<li><b>レアリティ</b>の段階が多く最高レアが出にくいほど収集性が高く、人気時の売上が伸びますが、冷めるのも急です。</li>
+<li>人気タイトルは<b>割当制</b>になり、早くから扱っていた店ほど多く仕入れられます。</li>
+<li><b>海外発</b>のタイトルは日本上陸前に海外での推移を見られます。ただし海外でのヒットが日本でも当たるとは限りません。</li></ul>
+<h2>経営のポイント</h2>
+<ul><li><b>粗利</b>＝売上−原価。ここから家賃・人件費などの固定費を払った残りが利益です。</li>
+<li><b>在庫</b>は売れるまで現金になりません。人気が落ちたタイトルの在庫は値下げか処分を。</li>
+<li><b>欠品</b>は売り逃し（機会損失）で、評判も下がります。</li>
+<li><b>黒字倒産</b>に注意。利益が出ていても現金が尽きれば終わりです。</li>
+<li>年度末（10〜12月期）に利益の30%が<b>法人税</b>として引かれます。</li>
+<li>品薄タイトルを<b>プレ値</b>で売ると儲かりますが評判が下がります。</li></ul>
+<p><button onclick="ask('現在のデータを消して最初からやり直しますか？',restart)">最初からやり直す</button></p>`}
+
+/* ================= モーダル ================= */
+function openM(h){$('mbox').innerHTML=h;$('modal').classList.add('on')}
+// ページ内ダイアログ（公開ページでは alert や confirm が使えないため）
+function dlg(msg,btns){let d=$('dlg');if(!d){d=document.createElement('div');d.id='dlg';document.body.appendChild(d)}
+ d.innerHTML='<div class="box"><p></p><div style="text-align:right"></div></div>';d.querySelector('p').textContent=msg;
+ const bar=d.querySelector('.box>div');btns.forEach(([t,f,pri])=>{const b=document.createElement('button');b.textContent=t;if(pri)b.className='pri';b.style.marginLeft='8px';b.onclick=()=>{d.style.display='none';if(f)f()};bar.appendChild(b)});d.style.display='flex'}
+function ask(msg,yes){dlg(msg,[['やめる'],['はい',yes,1]])}
+function say(msg){dlg(msg,[['OK',null,1]])}
+function lsGet(k){try{return localStorage.getItem(k)}catch(e){return null}}
+function lsDel(k){try{localStorage.removeItem(k)}catch(e){}}
+function restart(){lsDel(SAVE);S=null;render()}
+function closeM(){$('modal').classList.remove('on')}
+$('modal').addEventListener('click',e=>{if(e.target.id==='modal')closeM()});
+function detail(id){const x=T(id);
+ const st={pre:'予約受付中（来期発売）',active:`発売中（${Math.floor(x.jpAge/4)}年${x.jpAge%4*3}か月）`,os:'海外のみ',ended:'展開終了'}[x.status];
+ openM(`<h2>${x.name} ${badges(x)}</h2><p>${desc(x)}</p>
+ <div class="kv"><div>状態</div><div>${st}</div><div>ジャンル</div><div>${x.genre}（流行度 ${gt(x.genre,S.t)>1.12?'<b class="ac">流行中</b>':gt(x.genre,S.t)<0.88?'下火':'ふつう'}）</div>${S.osHalf&&x.os?`<div>日本との相性</div><div>${x.fitJP>1?'良さそう':x.fitJP<0.7?'合わなそう':'ふつう'}</div>`:''}<div>メーカー</div><div>${x.pub}　実績 ${stars(x.pubRep)}</div>
+ <div>ルール難易度</div><div>${stars(x.diff)}　${TARGET[x.diff-1]}</div>
+ <div>レアリティ構成</div><div>${TIERS.slice(0,x.nt).join(' ／ ')}<br><small class="sub">最高レアは ${x.rate[1]}</small></div>
+ <div>収集性</div><div>${x.coll>0.6?'非常に高い（投機的）':x.coll>0.4?'高い':x.coll>0.25?'普通':'低い（遊び重視）'}</div>
+ <div>BOX価格</div><div>仕入れ ${x.cost.toLocaleString()}円 ／ 定価 ${x.msrp.toLocaleString()}円</div>
+ <div>話題度</div><div><b>${Math.round(x.h0*100)}</b> / 100</div>
+ <div>先行レビュー</div><div><b>${reviewOf(x)}点</b> <small class="sub">（誤差 ±${[16,10,6,3][revLv()]}点程度・市場調査Lv${S.research}）</small></div>
+ ${S.research>=2?`<div>アナリスト</div><div>「${analyst(x)}」</div>`:''}
+ ${S.research>=3?`<div>寿命予測</div><div>最盛期はおよそ ${Math.max(1,Math.round(x.life/4))}年 続く見込み</div>`:''}
+ <div>取扱実績</div><div>${x.loyal}期</div></div>
+ ${x.hist.length||x.histO.length?'<h2>人気の推移</h2>'+chart([{d:x.hist,c:'#ffb84d',n:'国内'},{d:x.histO,c:'#4fc3f7',n:'海外'}].filter(s=>s.d.length),700,170):''}
+ <p style="text-align:right"><button onclick="closeM()">閉じる</button></p>`)}
+function showReport(){const p=S.ypl||S.pl;
+ openM(`<h2>${Math.floor(p.t/4)+1}年目${(S.step||4)>=4?'':(S.step===2?(p.t%4<2?' 前半':' 後半'):' '+QL[p.t%4])} の結果</h2>
+ <div style="display:flex;gap:16px;flex-wrap:wrap"><div>${S.easy?easyReport(p):plTable(p)}</div><div style="flex:1;min-width:230px">
+ <b>売れ筋</b>${p.top.slice(0,4).map(t=>`<div>${t.n}　<span class="sub">${t.sold.toLocaleString()}箱（需要 ${t.d.toLocaleString()}）</span></div>`).join('')}
+ <div style="margin-top:6px">欠品なし率 ${Math.round(p.fill*100)}%　シェア ${Math.round(p.share*100)}%　評判 ${Math.round(S.rep)}</div>
+ ${tips(p).map(s=>`<div class="tip">💡 ${s}</div>`).join('')}</div></div>
+ ${misHtml(p.mis)}${judgedHtml(p.judged)}${p.news.length?'<h2>この間のニュース</h2>'+p.news.map(n=>`<div class="news ${n.cls}">${n.s}</div>`).join(''):''}
+ <p style="text-align:right"><button class="pri" onclick="afterReport()">${S.ev?'次へ（今年の出来事）':'お店に戻る'}</button></p>`)}
+function showEnd(){const f=S.final;let b=[];try{b=JSON.parse(lsGet(BEST)||'[]')}catch(e){}
+ openM(`<h2>${f.bankrupt?'倒産…':'60歳で引退。40年間の経営、おつかれさまでした！'}</h2>
+ <p style="font-size:20px;text-align:center">最終純資産 <b class="${col(f.net)}" style="font-size:30px">${yen(f.net)}</b><br>称号：<b class="ac">${rankOf(f.net)}</b></p>
+ <div class="kv"><div>経歴</div><div>${ORIGINS[S.origin].n}（${S.W.town}）</div><div>経営年数</div><div>${f.years}年</div><div>店舗</div><div>${LV[S.lv].name}＋支店${S.branches}店</div><div>累計純利益</div><div>${yen(S.cumProfit)}</div></div>
+ ${gradeHtml()}<h2>純資産の推移</h2>${chart([{d:S.hist.map(x=>x.net/MAN),c:'#ffb84d',n:'純資産(万円)'}],700,170,v=>Math.round(v).toLocaleString())}
+ <h2>歴代ランキング</h2><table>${b.map((s,i)=>`<tr><td>${i+1}位</td><td>${s.shop}</td><td class="r">${yen(s.net)}</td><td>${rankOf(s.net)}</td><td class="sub">${s.date}</td></tr>`).join('')}</table>
+ <p style="text-align:right"><button onclick="closeM()">店を見返す</button> <button class="pri" onclick="lsDel(SAVE);S=null;closeM();render()">もう一度遊ぶ</button></p>`)}
+function help(first){openM((first?'<h2>ようこそ、店長！</h2>':'')+vHelp().replace(/<p><button.*?<\/p>/,'')+'<p style="text-align:right"><button class="pri" onclick="closeM()">はじめる</button></p>')}
+function intro(){const W=S.W,o=ORIGINS[S.origin];
+ openM(`<h2>${W.town}に「${S.shop}」開店！</h2><p>${o.s}</p><p class="ac">${o.f}</p>${traitHtml(o)}
+ <h2>今回の世界（${W.town}）の特徴</h2>${W.traits.map(t=>`<div><b class="ac">${t.n}</b>　<span class="sub">${t.d}</span></div>`).join('')}
+ <div style="margin-top:6px">いまの流行ジャンル：${genreHtml()}</div>
+ <div class="sub">世界の特徴・流行ジャンル・メーカー・登場するカードゲームは、ゲームを始めるたびに変わります。</div>
+ <h2>遊び方</h2>${S.easy?`<ol><li>タイトルごとに仕入れる量を <b>仕入れない／少なめ／ふつう／多め</b> から選ぶ（店員のひとことがヒント）</li>
+ <li><b>「${nextLabel()}」</b> ボタンを押す（${['','3か月','半年','','1年'][S.step||4]}進みます。全部で${QN/(S.step||4)}ターン）</li><li>お金が貯まったら、店員のおすすめを参考にお店を大きくする</li></ol>
+ <p>20歳から60歳までの40年間で、お店の財産（純資産）をどこまで増やせるかを競います。新作が「本物のヒット」か「一瞬のブーム」かを見抜くのがコツです。</p>`
+ :'<p>発注数・販売価格・海外販売・スタッフ数をすべて自分で決めます。詳しくは「遊び方」タブをご覧ください。</p>'}
+ <p style="text-align:right"><button class="pri" onclick="closeM()">はじめる</button></p>`)}
+function titleScreen(){let b=[];try{b=JSON.parse(lsGet(BEST)||'[]')}catch(e){}
+ const has=!!lsGet(SAVE);
+ $('app').innerHTML=`<div class="title-screen" style="max-width:980px"><h1>カードショップ経営記</h1><div class="sub">〜 20歳で開業、60歳で引退するまでの40年 〜</div>
+ <p>次々に生まれる新作カードゲーム。どれが本物のヒットで、どれが一瞬のブームか。<br>流行を見極め、ライバルと競い、海外にも打って出て、40年で店をどこまで大きくできるか。<br><span class="sub">世界は始めるたびに新しく作られ、流行るものも毎回変わります。</span></p>
+ ${has?'<p><button class="pri" onclick="load();render();if(S.ev)showEvent()">つづきから遊ぶ</button></p>':''}
+ <h2 style="text-align:left">① あなたの経歴を選ぶ</h2>
+ <div class="grid">${ORIGINS.map((o,i)=>`<div class="card origin ${i===selO?'sel':''}" onclick="selO=${i};titleScreen()"><h3>${o.n}</h3><div>${o.s}</div><div class="ac" style="margin-top:6px;font-size:12px">${o.f}</div>${traitHtml(o)}</div>`).join('')}</div>
+ <h2 style="text-align:left">② 操作モードを選ぶ（あとで変更できます）</h2>
+ <div class="grid"><div class="card origin ${selE?'sel':''}" onclick="selE=true;titleScreen()"><h3>かんたんモード（おすすめ）</h3><div>仕入れる量を4段階から選ぶだけ。値段付けやスタッフ採用は店員におまかせ。経営がはじめての人向け。</div></div>
+ <div class="card origin ${!selE?'sel':''}" onclick="selE=false;titleScreen()"><h3>くわしいモード</h3><div>発注数、販売価格、海外販売、スタッフ数まで全部自分で決める。数字を見て判断したい人向け。</div></div></div>
+ <h2 style="text-align:left">③ プレイ時間を選ぶ</h2>
+ <div class="grid">${[[4,'約30分（おすすめ）','1ターンで1年進みます。全40ターン。年に1回、仕入れの方針とお店づくりを決めます。'],[2,'約1時間','1ターンで半年進みます。全80ターン。'],[1,'じっくり2時間以上','1ターンで3か月進みます。全160ターン。細かく判断したい人向け。']].map(([v,n,d])=>`<div class="card origin ${selS===v?'sel':''}" onclick="selS=${v};titleScreen()"><h3>${n}</h3><div>${d}</div></div>`).join('')}</div>
+ <h2 style="text-align:left">④ 店の名前を決めて開店</h2>
+ <div class="card"><input id="shopname" maxlength="16" style="width:220px" oninput="selN=this.value"> <button class="pri" onclick="newGame(selN.trim(),selO,selE,selS)">この設定で開店する</button></div>
+ ${b.length?`<h2 style="text-align:left">歴代ランキング</h2><table>${b.map((s,i)=>`<tr><td>${i+1}位</td><td>${s.shop}</td><td>${s.origin||''}</td><td class="sub">${s.type||''}</td><td class="r">${yen(s.net)}</td><td>${rankOf(s.net)}</td><td class="sub">${s.bankrupt?'倒産':s.years+'年'}</td></tr>`).join('')}</table>`:''}</div>`;
+ $('shopname').value=selN;}
+
+/* ================= テスト用の自動プレイ ================= */
+window.__bot=function(n,opt={}){S.easy=false;S.step=1;for(let i=0;i<n&&!S.over;i++){
+ S.titles.forEach(x=>{x.order=0;if(x.status==='pre')x.order=Math.round(estInit(x)*(opt.pre??0.7));else if(x.status==='active'&&x.pop>=8)x.order=Math.max(0,Math.round(x.lastDemand*1.1-x.stock));x.order=Math.min(x.order,allocOf(x))});
+ const c=orderCost();if(c>S.cash*0.9){const f=Math.max(0,S.cash)*0.9/c;S.titles.forEach(x=>x.order=Math.floor(x.order*f))}
+ if(opt.grow!==false){if(LV[S.lv+1]&&S.cash>LV[S.lv+1].cost*MAN*S.infl*2)upgrade();
+  Object.keys(INV).forEach(k=>{if(S[k]<INV[k].max&&(k!=='overseas'||S.online)&&S.cash>invCost(k)*4)invest(k)});
+  if(S.lv>=1&&S.branches<S.lv*2&&S.cash>branchCost()*3)addBranch();
+  S.titles.forEach(x=>{if(S.overseas)x.osMode=1})}
+ while(S.staff<reqStaff()&&S.cash>50*MAN)S.staff++;
+ endTurn(true)}
+ return {t:S.t,net:Math.round(netWorth()/MAN),cash:Math.round(S.cash/MAN),lv:S.lv,br:S.branches,rep:Math.round(S.rep),over:S.over,bankrupt:!!S.bankrupt}};
+
+// タッチ端末：点線の付いた用語をタップすると、画面下に解説を出す（ほかの場所をタップで閉じる）
+document.addEventListener('click',e=>{
+ if(!matchMedia('(hover:none)').matches)return;
+ const t=e.target.closest?e.target.closest('.term'):null;let b=$('tipbox');
+ if(!t){if(b)b.style.display='none';return}
+ if(!b){b=document.createElement('div');b.id='tipbox';document.body.appendChild(b)}
+ b.textContent=t.dataset.tip;b.style.display='block';
+});
+render();
+</script>
+</body>
+</html>
