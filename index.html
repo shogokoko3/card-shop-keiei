@@ -1208,6 +1208,25 @@ body:has(#modal.on){overflow:hidden}
 .glassLots .badgeR,.glassLots .legend,.glassLots i{display:none}
 .glassLots:after{content:"";position:absolute;inset:0;background:linear-gradient(130deg,#ffffff50,transparent 42%,#ffffff36 70%,transparent)}
 
+</style><style>:root{--tableArt:url(web-assets/tables-v4.png)}
+.scene .fitting.fixture3{aspect-ratio:1.44}
+.scene .fitting.fixture4{aspect-ratio:1}
+.scene .fitting.fixture5{aspect-ratio:4.1}
+.scene .fitting.fixture6{aspect-ratio:3.6}
+.scene .tableSprite{background-image:var(--tableArt);background-size:100% 100%;height:200%;right:auto;bottom:auto}
+.scene .fixture4 .tableSprite{width:307%}
+.scene .fixture6 .tableSprite{width:149%;right:0;left:auto}
+.scene .glassLots{grid-template-columns:repeat(var(--slots),minmax(0,1fr));gap:1.5%;align-items:center}
+.fixtureTabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin:8px 0}
+.fixtureTabs button{padding:8px 1px;min-height:42px;white-space:normal;font-size:14px}
+.fixtureTabs [aria-pressed=true]{color:#ffda94;background:#48351c;border-color:#f1b969}
+.models button>*{display:block;line-height:1.5}
+.models small{font-size:12px;color:#d4c8b9;font-weight:400}
+.fitHint{color:#ffd498;font-size:13px;margin:4px 0}
+.layoutMap button{font-size:13px;line-height:1.3}
+#modal .room.layoutView{max-width:min(100%,43vh)}
+@media(max-width:420px){.models button{font-size:12px}.models small{font-size:11px}.layoutMap button{font-size:11px}.layoutStatus{font-size:12px}}
+
 </style></head>
 <body>
 <div id="app"></div>
@@ -2507,19 +2526,87 @@ function lightArt(k){
 }
 // Each digit is one fixture, ordered from the far wall to the entrance.
 const initialRoom=['2011','202101','200211112002'];
+// 1 and 2 are the original standard items. An x reserves the right half of a wide item.
+const fixtures={
+ 1:{name:'標準ケース',size:'標準',slots:6,price:12},
+ 2:{name:'標準卓',size:'標準',seats:4,price:6},
+ 3:{name:'ミニケース',size:'小型',slots:3,price:5},
+ 4:{name:'ペア卓',size:'小型',seats:2,price:3},
+ 5:{name:'ワイドケース',size:'大型',slots:12,price:21,wide:true},
+ 6:{name:'大会卓',size:'大型',seats:8,price:10,wide:true}
+};
+const fixtureIDs=[3,1,5,4,2,6];
 function roomMap(f){
- const original=initialRoom[f.space];
- return typeof f.layout==='string'&&f.layout.length===original.length&&/^[012]+$/.test(f.layout)?f.layout:original;
+ const s=f.layout,def=initialRoom[f.space];
+ if(typeof s!=='string'||s.length!==def.length||!/^[0-6x]+$/.test(s))return def;
+ for(let i=0;i<s.length;i++){
+  if((s[i]==='x')!==!!fixtures[s[i-1]]?.wide)return def;
+  if(fixtures[s[i]]?.wide&&(i+1)%(2+f.space)===0)return def;
+ }
+ return s;
 }
 function roomStats(f=floorState()){
- const map=roomMap(f),cols=2+f.space;
- let cases=0,tables=0,sales=0,traffic=0;
+ const map=roomMap(f),cols=f.space+2;
+ let cases=0,tables=0,slots=0,seats=0,traffic=0;
  for(let i=0;i<map.length;i++){
-  if(map[i]==='1'){cases++;sales+=i>=map.length-cols?3:2}
-  if(map[i]==='2'){tables++;traffic+=i<cols?2:1}
+  const item=fixtures[map[i]];if(!item)continue;
+  if(item.slots){cases++;slots+=item.slots}
+  else{tables++;seats+=item.seats;traffic+=item.seats*(i<cols?2:1)/4}
  }
- return {cases,tables,sales,traffic};
+ return {cases,tables,slots,seats,traffic};
 }
+function furnitureQuote(f,opening=false){
+ const old=opening?{}:floorState().ownedFurniture||roomStats();
+ const have=old.byModel||{1:old.cases||0,2:old.tables||0},byModel={},buy={},map=roomMap(f);
+ let cases=0,tables=0,cost=0;
+ const owned={cases:0,tables:0};
+ for(const k of fixtureIDs){
+  const n=map.split(String(k)).length-1,stock=have[k]||0;
+  buy[k]=Math.max(0,n-stock);byModel[k]=stock+buy[k];cost+=buy[k]*fixtures[k].price*MAN;
+  if(fixtures[k].slots){cases+=buy[k];owned.cases+=byModel[k]}
+  else{tables+=buy[k];owned.tables+=byModel[k]}
+ }
+ if(byModel[3]+byModel[4]+byModel[5]+byModel[6])owned.byModel=byModel;
+ return {cases,tables,cost,have,buy,owned};
+}
+function furnitureBill(f,mode){
+ const q=furnitureQuote(f,mode===0);
+ return `<div class="fixtureBill">${q.cost?'<div>'+fixtureIDs.filter(k=>q.buy[k]).map(k=>fixtures[k].name+' × '+q.buy[k]).join(' ／ ')+'</div>':''}
+ <b>購入費 ${cashText(q.cost)}</b>　${mode===2?`残金 <span class="${col(S.cash-q.cost)}">${cashText(S.cash-q.cost)}</span>`:''}</div>`;
+}
+function palette(f,mode){
+ const q=furnitureQuote(f,mode===0);
+ return `<div class="fixtureTabs layoutTools">${['ケース','対戦卓','撤去'].map((name,j)=>`<button aria-pressed="${j===(placeTool===0?2:fixtures[placeTool].slots?0:1)}" onclick="layoutAction(${mode},-1,${[1,2,0][j]})">${name}</button>`).join('')}</div>
+ ${placeTool?`<div class="fixtureTabs models">${fixtureIDs.filter(k=>!!fixtures[k].slots===!!fixtures[placeTool].slots).map(k=>{
+ const a=fixtures[k];
+ return `<button aria-pressed="${placeTool===k}" onclick="layoutAction(${mode},-1,${k})"><b>${a.size} ・ ${a.slots?a.slots+'枚':a.seats+'人'}</b><span>${a.price}万円</span><small>${a.wide?2:1}区画${mode?' ／ 所有'+(q.have[k]||0):''}</small></button>`;
+ }).join('')}</div>`:'<p class="sub">保管する家具をタップしてください。</p>'}
+ <div id="fitHint${mode}" class="fitHint">${fixtures[placeTool]?.wide?'横に並ぶ2区画を使用。空き区画を隣に確保してください。':''}</div>`;
+}
+function floorTiles(f,mode){
+ const map=roomMap(f),cols=f.space+2;
+ return Array.from(map,(v,i)=>{
+  if(v==='x')return '';
+  const a=fixtures[v],label=a?a.slots?'ケース '+a.slots+'枚':a.seats+'人卓':'＋';
+  return `<button class="tile${a?a.slots?1:2:0}" style="grid-column:span ${a?.wide?2:1}" aria-label="奥から${1+Math.floor(i/cols)}列目 左から${1+i%cols}番 ${label}" onclick="layoutAction(${mode},${i})">${label}</button>`;
+ }).join('');
+}
+function placeFixture(f,i,k){
+ const row=Array.from(roomMap(f)),cols=f.space+2;
+ if(row[i]==='x')i--;
+ if(fixtures[row[i]]?.wide)row[i+1]='0';
+ row[i]='0';
+ if(fixtures[k]?.wide){
+  if(i%cols===cols-1||row[i+1]!=='0'){
+   if(i%cols===0||row[i-1]!=='0')return false;
+   i--;
+  }
+  row[i+1]='x';
+ }
+ row[i]=String(k);f.layout=row.join('');return true;
+}
+
+
 function duelLevel(){return roomStats().tables?S.duel:0}
 function furnitureAt(f,i){
  const cols=2+f.space,row=Math.floor(i/cols),depth=row/(f.space===2?2:1);
@@ -2532,28 +2619,17 @@ function fittingSprite(n){
 function interiorArt([w,g,l,m],target){
  const f=target&&typeof target==='object'?target:floorState();
  const items=Array.from(roomMap(f),(v,i)=>{
-  if(v==='0')return '';
-  const [x,y,width]=furnitureAt(f,i);
-  return `<i class="fitting" style="left:${x}%;top:${y}%;width:${width}%">${fittingSprite(v==='1'?g:w===2?5:4)}${v==='1'&&target==='store'?caseFace(i):''}</i>`;
+  const a=fixtures[v];if(!a)return '';
+  const [x,y,width]=furnitureAt(f,i),cx=a.wide?(x+furnitureAt(f,i+1)[0])/2:x;
+  const scale=[0,1,1,.68,.52,2,1.86][v];
+  const sprite=a.slots?fittingSprite(g):v==='2'?fittingSprite(w===2?5:4):`<i class="tableSprite" style="top:${w===2?-100:0}%"></i>`;
+  return `<i class="fitting fixture${v}" style="left:${cx}%;top:${y}%;width:${width*scale}%">${sprite}${a.slots&&target==='store'?caseFace(i):''}</i>`;
  }).join('');
  return `<span class="scene space${f.space}" aria-hidden="true" style="--wall:${panelPos(w)};--lamp:${panelPos(l)};--floor:${panelPos(m)}">
  <i class="shell"></i><i class="deck floor${m}"></i><i class="lamps bulb${l}">${lightArt(l)}</i>${items}</span>`;
 }
 let layoutDraft=null,placeTool=1;
 function layoutTarget(mode){return mode===0?startup:mode===1?movePlan:layoutDraft}
-// Furniture remains owned even when it is off the floor.
-function furnitureQuote(f,opening=false){
- const need=roomStats(f),old=opening?{cases:0,tables:0}:floorState().ownedFurniture||roomStats();
- const cases=Math.max(0,need.cases-old.cases),tables=Math.max(0,need.tables-old.tables);
- const owned={cases:old.cases+cases,tables:old.tables+tables};
- return {old,cases,tables,owned,cost:(cases*12+tables*6)*MAN};
-}
-function furnitureBill(f,mode){
- const q=furnitureQuote(f,mode===0);
- return `<div class="fixtureBill"><div>ケース 12万円 × ${q.cases}台　対戦卓 6万円 × ${q.tables}台</div>
- ${mode?'<div class="sub">所有　ケース '+q.old.cases+'台 ／ 対戦卓 '+q.old.tables+'台</div>':''}
- <b>購入費 ${cashText(q.cost)}</b>　${mode===2?`残金 <span class="${col(S.cash-q.cost)}">${cashText(S.cash-q.cost)}</span>`:''}</div>`;
-}
 function furnitureSubmit(){
  const q=furnitureQuote(layoutDraft);
  return `<button class="pri layoutSave" onclick="saveLayout()" ${q.cost>0&&q.cost>S.cash?'disabled':''}>${q.cost>0&&q.cost>S.cash?'資金不足':q.cost?cashText(q.cost)+'で購入・配置':'配置を保存'}</button>`;
@@ -2570,21 +2646,31 @@ function refreshFurniture(mode,f){
  $('signLease').disabled=!q.valid;
 }
 function casePositions(f=floorState()){
- return Array.from(roomMap(f),(v,i)=>v==='1'?i:-1).filter(i=>i>=0);
+ return Array.from(roomMap(f),(v,i)=>fixtures[v]?.slots?i:-1).filter(i=>i>=0);
 }
 function installFurniture(f,owned,moving=false){
- const old=casePositions(),next=casePositions(f),kept=new Set(moving?[]:old.filter(i=>next.includes(i)));
- const free=next.filter(i=>!kept.has(i));
- const remap=new Map(old.filter(i=>!kept.has(i)).map((i,j)=>[i,free[j]]));
+ const old=casePositions(),next=casePositions(f),free=new Set(next),remap=new Map();
+ // Prefer keeping each assortment in its original size, then reuse remaining positions.
+ for(const sameSize of [true,false]){
+  for(const i of old){
+   if(remap.has(i))continue;
+   const options=[...free].filter(j=>!sameSize||caseLimit(i)===caseLimit(j,f));
+   const dest=options.includes(i)&&!moving?i:options[0];
+   if(dest!=null){remap.set(i,dest);free.delete(dest)}
+  }
+ }
  for(const c of S.cards){
-  if(c.display==null||kept.has(c.display))continue;
+  if(c.display==null)continue;
   const dest=remap.get(c.display);
   if(dest==null){delete c.display;delete c.displayOrder}else c.display=dest;
+ }
+ for(const pos of next){
+  for(const c of caseStock(pos).slice(caseLimit(pos,f))){delete c.display;delete c.displayOrder}
  }
  S.floor.ownedFurniture=owned;
  S.floor.layout=roomMap(f);
 }
-const caseLimit=6;
+function caseLimit(pos,f=floorState()){return fixtures[roomMap(f)[pos]]?.slots||0}
 function caseLabel(pos){
  const f=floorState(),cols=f.space+2,r=Math.floor(pos/cols);
  return ['奥','中央','入口'][r===0?0:r===roomMap(f).length/cols-1?2:1]+'・左から'+(pos%cols+1)+'番';
@@ -2593,15 +2679,15 @@ function caseBonus(pos){
  return pos>=roomMap(floorState()).length-(2+floorState().space)?25:15;
 }
 function displayMultiplier(c){
- if(c.display==null||roomMap(floorState())[c.display]!=='1')return 1;
+ if(c.display==null||!caseLimit(c.display))return 1;
  return (1+caseBonus(c.display)/100)*(interiorState().choice[1]?1.08:1);
 }
 function caseStock(pos){return S.cards.filter(c=>c.display===pos&&c.qty&&!c.hold).sort((a,b)=>a.displayOrder-b.displayOrder)}
 function cabinetPanel(){
  const positions=casePositions();
- return `<section class="cabSection"><h3>ショーケース陳列</h3><p class="sub">ケースを選んで在庫を陳列。未陳列のカードも通常販売します。</p>${positions.length?`<div class="cabGrid">${positions.map((pos,j)=>{
- const stock=caseStock(pos);
- return `<button onclick="openCabinet(${pos})" ${S.over?'disabled':''}><b>ケース ${j+1}　${stock.length}/6</b><small>${caseLabel(pos)}　販売 ＋${caseBonus(pos)}%</small><span class="shelfStrip">${Array.from({length:caseLimit},(_,n)=>`<span>${stock[n]?artFrame(stock[n]):'＋'}</span>`).join('')}</span></button>`;
+ return `<section class="cabSection"><h3>ショーケース陳列</h3><p class="sub">1枠に見本を1枚陳列。同じ状態の在庫をまとめて販売します。未陳列のカードも通常販売します。</p>${positions.length?`<div class="cabGrid">${positions.map((pos,j)=>{
+ const stock=caseStock(pos),limit=caseLimit(pos);
+ return `<button onclick="openCabinet(${pos})" ${S.over?'disabled':''}><b>ケース ${j+1}　${stock.length}/${limit}枚</b><small>${caseLabel(pos)}　販売 ＋${caseBonus(pos)}%</small><span class="shelfStrip">${Array.from({length:limit},(_,n)=>`<span>${stock[n]?artFrame(stock[n]):'＋'}</span>`).join('')}</span></button>`;
  }).join('')}</div>`:'<p class="sub">「家具を購入・配置」でケースを設置できます。</p>'}</section>`;
 }
 let cabinetEdit=null;
@@ -2614,20 +2700,20 @@ function openCabinet(pos){
  drawCabinet();
 }
 function drawCabinet(){
- const d=cabinetEdit,chosen=d.selected,query=d.query.toLowerCase().trim();
- $('cabSelection').innerHTML=`<div class="shelfStrip">${Array.from({length:caseLimit},(_,i)=>chosen[i]?`<button aria-label="${singleName(chosen[i])}を外す" onclick="cabinetEdit.selected.splice(${i},1);drawCabinet()">${artFrame(chosen[i])}</button>`:'<span>＋</span>').join('')}</div>
- <p>選択 ${chosen.length}/6　販売確率 ＋${caseBonus(d.pos)}%　<small>選んだ順に陳列</small></p>`;
+ const d=cabinetEdit,chosen=d.selected,limit=caseLimit(d.pos),query=d.query.toLowerCase().trim();
+ $('cabSelection').innerHTML=`<div class="shelfStrip">${Array.from({length:limit},(_,i)=>chosen[i]?`<button aria-label="${singleName(chosen[i])}を外す" onclick="cabinetEdit.selected.splice(${i},1);drawCabinet()">${artFrame(chosen[i])}</button>`:'<span>＋</span>').join('')}</div>
+ <p>選択 ${chosen.length}/${limit}　販売確率 ＋${caseBonus(d.pos)}%　<small>選んだ順に陳列</small></p>`;
  const stock=S.cards.map((c,i)=>({c,i})).filter(({c})=>!c.hold&&c.qty&&(!query||[singleName(c),T(c.id).name,TIERS[c.rank],wearInfo(c).name].join(' ').toLowerCase().includes(query))).sort((a,b)=>ticket(b.c)-ticket(a.c));
  const pages=Math.ceil(stock.length/12),page=d.page;
  $('cabChoices').innerHTML=(!stock.length?'<p class="sub">'+(query?'該当するカードがありません。':'開封・買取で在庫を増やしてください。取り置き中のカードは対象外です。')+'</p>':'')+`<div class="cabLots">${stock.slice(page*12,page*12+12).map(({c,i})=>{
  const active=chosen.includes(c),from=casePositions().indexOf(c.display);
- return `<button aria-pressed="${active}" ${!active&&chosen.length>=caseLimit?'disabled':''} onclick="chooseLot(${i})"><span>${artFrame(c)}</span><span><small>${TIERS[c.rank]} ・ ${T(c.id).name}</small><b>${singleName(c)}</b><small>${wearInfo(c).name}${c.wear?c.back?' 裏':' 表':''}　${c.qty}枚</small>${cashText(ticket(c))}　${active?'✓':from>=0&&c.display!==d.pos?'ケース'+(from+1)+'から移動':''}</span></button>`;
+ return `<button aria-pressed="${active}" ${!active&&chosen.length>=limit?'disabled':''} onclick="chooseLot(${i})"><span>${artFrame(c)}</span><span><small>${TIERS[c.rank]} ・ ${T(c.id).name}</small><b>${singleName(c)}</b><small>${wearInfo(c).name}${c.wear?c.back?' 裏':' 表':''}　${c.qty}枚</small>${cashText(ticket(c))}　${active?'✓':from>=0&&c.display!==d.pos?'ケース'+(from+1)+'から移動':''}</span></button>`;
  }).join('')}</div>`+(pages>1?`<div class="tools"><button ${page?'':'disabled'} onclick="cabinetEdit.page--;drawCabinet()">前へ</button>${page+1} / ${pages}<button ${page+1<pages?'':'disabled'} onclick="cabinetEdit.page++;drawCabinet()">次へ</button></div>`:'');
 }
 function chooseLot(i){
  const c=S.cards[i],a=cabinetEdit.selected;
  if(!c||c.hold||!c.qty)return;
- if(a.includes(c))a.splice(a.indexOf(c),1);else if(a.length<caseLimit)a.push(c);
+ if(a.includes(c))a.splice(a.indexOf(c),1);else if(a.length<caseLimit(cabinetEdit.pos))a.push(c);
  drawCabinet();
 }
 function commitCabinet(){
@@ -2645,21 +2731,21 @@ function toggleHold(i){
 }
 
 function caseFace(pos){
- const stock=caseStock(pos);
- return `<span class="glassLots">${Array.from({length:6},(_,j)=>`<span>${stock[j]?artFrame(stock[j]):''}</span>`).join('')}</span>`;
+ const stock=caseStock(pos),limit=caseLimit(pos);
+ return `<span class="glassLots" style="--slots:${limit}">${Array.from({length:limit},(_,j)=>`<span>${stock[j]?artFrame(stock[j]):''}</span>`).join('')}</span>`;
 }
 
 function layoutSummary(f){
- const {cases,tables}=roomStats(f);
- return `${premises[f.space].name}　ケース ${cases}台　対戦卓 ${tables}台（${tables*4}席）`;
+ const {cases,tables,slots,seats}=roomStats(f);
+ return `${premises[f.space].name}　ケース${cases}台・${slots}枚　対戦卓${tables}台・${seats}席`;
 }
 function layoutEditor(mode){
  const f=layoutTarget(mode),map=roomMap(f),stats=roomStats(f),parts=mode===0?planParts(f.plan||0):interiorState().choice;
- const names=['空き','ケース','対戦卓'];
+ 
  return `<div class="layoutStatus">${layoutSummary(f)}</div>
  <div class="room layoutView">${interiorArt(parts,f)}</div>
- <div class="layoutTools">${[1,2,0].map(k=>`<button aria-pressed="${placeTool===k}" onclick="layoutAction(${mode},-1,${k})">${k?names[k]:'撤去'}</button>`).join('')}</div>
- <div class="layoutMap" style="--cols:${f.space+2}">${Array.from(map,(v,i)=>`<button class="tile${v}" aria-label="奥から${1+Math.floor(i/(f.space+2))}列目 左から${1+i%(f.space+2)}番 ${names[v]}" onclick="layoutAction(${mode},${i})">${v==='0'?'＋':names[v]}</button>`).join('')}</div>
+ ${palette(f,mode)}
+ <div class="layoutMap" style="--cols:${f.space+2}">${floorTiles(f,mode)}</div>
  <div class="layoutBase"><span>↑ 奥　／　手前が入口</span><button onclick="layoutAction(${mode},-2)">標準配置</button><button onclick="layoutAction(${mode},-3)">全撤去</button></div>
  <p class="layoutBuff">集客 ＋${stats.traffic}%　入口の陳列品は販売 ＋25%</p>${furnitureBill(f,mode)}${mode===2?furnitureSubmit():''}
  ${stats.tables?'':'<p class="bad">対戦卓がない間は大会と対戦設備の効果が休止します。維持費はかかります。</p>'}`;
@@ -2670,7 +2756,9 @@ function layoutAction(mode,i,k){
  if(i===-1)placeTool=k;
  else if(i===-2)f.layout=initialRoom[f.space];
  else if(i===-3)f.layout='0'.repeat(map.length);
- else if(i>=0&&i<map.length)f.layout=map.slice(0,i)+placeTool+map.slice(i+1);
+ else if(i>=0&&i<map.length&&!placeFixture(f,i,placeTool)){
+  $('fitHint'+mode).textContent='左右に空きがありません。隣の家具を撤去してください。';return;
+ }
  $('arrange'+mode).innerHTML=layoutEditor(mode);
  refreshFurniture(mode,f);if(mode===0)$('openingBook').innerHTML=roomBook(planParts(f.plan||0),true);
 }
@@ -2689,7 +2777,7 @@ function saveLayout(){
  layoutDraft=null;closeM();save();render();
 }
 function layoutGuide(){
- return '<p class="sub">家具を選んで区画をタップ。不足分を購入し、撤去した家具は無料で再設置できます。入口のケースは販売に、奥の対戦卓は集客に有利です。大会には対戦卓とデュエルスペースへの投資が必要です。</p>';
+ return '<p class="sub">家具を選んで区画をタップ。大型は横2区画。小さなケースに替えると入り切らないカードは通常販売に戻ります。不足分を購入し、撤去した家具は無料で再設置できます。入口のケースは販売に、奥の対戦卓は集客に有利です。大会には対戦卓とデュエルスペースへの投資が必要です。</p>';
 }
 function siteLayout(moving){
  const mode=+moving;
@@ -3672,7 +3760,7 @@ function yearPanel(){
  if(duelLevel()){
   const l=S.titles.filter(x=>x.status==='active'&&x.pop>=5).sort((a,b)=>b.pop-a.pop).slice(0,8),cur=S.easy&&S.tourAuto!==false?'auto':(S.tourId??'none');
   h+=`<div style="margin-top:6px"><b>🏆 今年の店舗大会：</b><select onchange="setTour(this.value)">${S.easy?`<option value="auto" ${cur==='auto'?'selected':''}>店員におまかせ</option>`:''}<option value="none" ${cur==='none'?'selected':''}>開かない</option>${l.map(x=>`<option value="${x.id}" ${cur==x.id?'selected':''}>${x.name}（人気 ${Math.round(x.pop)}）</option>`).join('')}</select>
-  <span class="sub">開催費 ${yen(man(30)*S.duel)} ・ 人気と評判アップ</span></div>`;
+  <span class="sub">定員 ${roomStats().seats}人 ・ 開催費 ${yen(man(30)*S.duel)} ・ 人気と評判アップ</span></div>`;
  }
  return tradeLink()+starPanel()+h+'</div>';
 }
