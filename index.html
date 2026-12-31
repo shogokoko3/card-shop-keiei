@@ -1095,21 +1095,13 @@ body:has(#modal.on){overflow:hidden}
 <style>
 .room{background:#181b19}
 .scene{display:block;position:absolute;inset:0;overflow:hidden;pointer-events:none}
-:root{--rooms:url(web-assets/interiors-v1.jpg);--walls:url(web-assets/shells-v2.jpg);--floors:url(web-assets/floors-v2.jpg)}
+:root{--rooms:url(web-assets/interiors-v1.jpg);--walls:url(web-assets/store-v3.jpg);--floors:url(web-assets/floors-v2.jpg)}
 .scene i{position:absolute;inset:0;display:block}
 .scene .shell{background:var(--walls) var(--wall)/200% 200%;inset:-.8%}
 .scene .deck{top:61%;bottom:-1%;left:-1%;right:-1%;background:var(--floors) var(--floor)/200% 200%;mask-image:linear-gradient(transparent,#000 13%);-webkit-mask-image:linear-gradient(transparent,#000 13%)}
 .scene .deck:after{content:"";position:absolute;inset:0;background:linear-gradient(#23130780,transparent 28%),radial-gradient(ellipse at center,transparent 28%,#170e0380 84%)}
 .scene .floor2{left:12%;right:12%;top:62%;bottom:-6%}
 .scene .floor2:after{box-shadow:inset 0 12px 16px #0d112f}
-.scene .cabinet{background:var(--rooms) var(--case)/200% 200%}
-.scene .cabinets{inset:-.8%;filter:drop-shadow(0 5px 5px #1008069c)}
-.scene .case0 .side0{transform:translateX(-17%) scaleY(1.06);transform-origin:bottom}
-.scene .case0 .side1{transform:scaleX(1.28);transform-origin:right}
-.scene .case1 .side0{transform:scaleX(.90);transform-origin:left}
-.scene .case1 .side1{transform:scaleX(1.35);transform-origin:right}
-.scene .case3 .side0{transform:scaleX(.88);transform-origin:left}
-.scene .case3 .side1{transform:scaleX(1.38);transform-origin:right}
 .scene .lamps{inset:-.6%;filter:drop-shadow(0 2px 5px var(--shine,#fff9))}
 .scene .bulb1{--shine:#ffb635c9}.scene .bulb2{--shine:#3799ffcf}.scene .bulb3{--shine:#ffd197}
 .scene .cord{width:.23%;min-width:1px;background:#3f2b19;bottom:auto}
@@ -1160,7 +1152,40 @@ body:has(#modal.on){overflow:hidden}
 @media(max-width:360px){#decorPanel .roomBook{padding:5px}#decorPanel .planGrid{gap:4px}#decorPanel .planGrid button{font-size:12px}}
 
 </style>
-</head>
+<style>:root{--fittings:url(web-assets/fittings-v3.png)}
+.scene .shell{bottom:10%;background-image:url(web-assets/store-v3.jpg)}
+.scene.space0 .shell{inset:-3% -21% -10%}
+.scene.space1 .shell{inset:-1% -8% 0}
+.scene.space2 .shell{inset:-1% -1% 16%}
+.scene .deck{left:-1%;right:-1%;bottom:-1%;top:50%;mask-image:linear-gradient(transparent,#000 10%);clip-path:polygon(0 23%,25% 0,75% 0,100% 23%,100% 100%,0 100%)}
+.scene.space1 .deck{top:47%}
+.scene.space2 .deck{top:39%}
+.scene.space2 .lamps{bottom:28%}
+.scene.space1 .lamps{bottom:15%}
+.scene .fitting{inset:auto;aspect-ratio:2.05;transform:translate(-50%,-100%);overflow:hidden;filter:drop-shadow(0 3px 2px #1b111688)}
+.scene .fittingArt{right:auto;bottom:auto;width:200%;background:var(--fittings) center/100% 100% no-repeat}
+.scene .fitting:before{content:"";position:absolute;bottom:0;inset-inline:7%;height:9%;border-radius:50%;background:#25130d80;filter:blur(3px)}
+#modal .box:has(#arrange2){max-width:650px}
+.room.layoutView{aspect-ratio:1.5;max-width: min(100%,54vh)}
+.layoutStatus{text-align:center;color:#ffdc9e;font-weight:bold;margin:6px 0;font-size:15px}
+.layoutMap,.layoutTools{display:grid;grid-template-columns:repeat(var(--cols,3),minmax(0,1fr));gap:5px}
+.layoutTools{margin:10px auto}
+.layoutTools button,.layoutMap button{min-height:43px;padding:4px 0;font-size:14px}
+.layoutTools [aria-pressed=true]{background:#f4c57a;color:#211808;border-color:#ffe3a6}
+.layoutMap{border:1px solid #6c6150;padding:8px;background:#101511;border-radius:8px}
+.layoutMap .tile1{background:#443322;border-color:#b98d55;color:#ffdfa3}
+.layoutMap .tile2{background:#153442;border-color:#53879d;color:#bfefff}
+.layoutMap .tile0{background:transparent;border-style:dashed;color:#c2c6c0}
+.layoutBase,.layoutLine{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin:6px 0}
+.layoutBase span,.layoutLine span{margin-right:auto;font-size:14px}
+.layoutBase button{font-size:13px;padding:7px}
+.layoutBuff{text-align:center;font-size:14px;color:#a8eac0;margin:6px 0}
+.layoutSave{width:100%}
+.layoutSetup{margin:10px auto;max-width:680px}
+.layoutSetup summary{padding:12px;color:var(--ac);cursor:pointer;background:#252720;border-radius:7px}
+@media(max-width:450px){.layoutStatus,.layoutBuff,.layoutBase span{font-size:13px}.layoutBase button{padding:6px 4px}.layoutMap button{font-size:12px}}
+
+</style></head>
 <body>
 <div id="app"></div>
 <dialog id="inspection" aria-label="カードの拡大表示"></dialog>
@@ -1184,7 +1209,7 @@ const LV=[
  {name:'大型店',rent:280,req:7,cap:12000,area:3.4,af:1.7,alloc:4,cost:3500},
  {name:'旗艦店',rent:650,req:14,cap:30000,area:6,af:2.2,alloc:8,cost:12000}];
 const INV={
- duel:{n:'デュエルスペース',max:3,cost:[150,400,1000],d:'対戦席を設置。集客力+15%/Lv、評判も上がる。維持費5万円/Lv'},
+ duel:{n:'デュエルスペース',max:3,cost:[150,400,1000],d:'大会を解禁。対戦卓の配置中は集客力+15%/Lv、評判も上がる。維持費5万円/Lv'},
  singles:{n:'シングルカード売場',max:3,cost:[200,600,1500],d:'買取客が最大2人増え、シングルが売れやすくなる。箱の販売数に応じて売場の利益も増える。'},
  research:{n:'市場調査',max:3,cost:[80,300,900],d:'先行レビューの誤差が小さくなる。Lv2でアナリストの一言、Lv3で寿命予測が見える'},
  training:{n:'スタッフ研修',max:3,cost:[100,300,800],d:'接客力アップ。集客力+6%/Lv、評判も上がる'},
@@ -1461,7 +1486,7 @@ function annualLife(){
 function fanStage(f){return f.pro?'プロ選手':f.age<13?'小学生':f.age<16?'中学生':f.age<18?'高校生':f.xp>=4?'全国大会出場者':'地元の挑戦者'}
 function trainFan(i){
  const f=S.fans[i];if(S.over||!f||f.pro||S.trained===season())return;
- const bonus=floorState().district===3?1:0;f.xp+=(S.duel?3:2)+bonus;S.trained=season();repAdd(1+bonus);
+ const bonus=floorState().district===3?1:0;f.xp+=(duelLevel()?3:2)+bonus;S.trained=season();repAdd(1+bonus);
  logLife(f.name+'と練習。'+(f.xp>=6?'プロに必要な実力に到達！':'次の大会に向けて腕を磨いた。')+' 評判＋'+(1+bonus));
 }
 const managers=['結城','真島','千歳','早瀬','夕凪','一ノ瀬','黒田','白石','榊','小野','佐伯','天野'];
@@ -1520,7 +1545,7 @@ function townPractice(){
  return `<h2>常連と練習</h2><p class="sub">年に1人 ・ 年始に18歳以上・実力6以上でプロ入り</p><div class="fanRow">`+S.fans.map((f,i)=>`
  <section class="card trainee ${f.pro?'champ':''}"><div class="townName"><button class="fanPhoto" onclick="fanHistory(${i})" aria-label="${f.name}の成長記録">${fanPortrait(i,f.age)}</button><div><b>${f.name}　${f.age}歳</b><br>${fanStage(f)}<br><button class="historyLink" onclick="fanHistory(${i})">成長記録 ›</button></div></div>
  <div class="skillDots" aria-label="実力 ${f.xp}">${Array.from({length:6},(_,n)=>`<span class="${n<f.xp?'earned':''}"></span>`).join('')}<b>${f.xp}</b></div>
- ${f.pro?`<strong class="ac">${f.pro}年目にプロ入り</strong>`:`<button ${blocked?'disabled':''} onclick="trainFan(${i})">${blocked?'練習終了':'一緒に練習　＋'+((S.duel?3:2)+(floorState().district===3?1:0))}</button>`}</section>`).join('')+'</div>';
+ ${f.pro?`<strong class="ac">${f.pro}年目にプロ入り</strong>`:`<button ${blocked?'disabled':''} onclick="trainFan(${i})">${blocked?'練習終了':'一緒に練習　＋'+((duelLevel()?3:2)+(floorState().district===3?1:0))}</button>`}</section>`).join('')+'</div>';
 }
 function townRivals(){
  const used=S.over||S.dealYear===season();
@@ -2183,7 +2208,7 @@ function sellSingles(p){
  for(const c of S.cards){
   if(c.hold)continue;
   const x=T(c.id),price=c.price||c.today,ratio=price/quote(c);
-  const chance=clamp(skillFactor(1)*(interiorState().choice[1]?1.08:1)*singleTraffic(c,price,ratio)*(1+shelfBonus(x,c)/100)*(.42+.002*S.rep+.055*S.singles+(x.jpAge===0?.15:0))*Math.pow(ratio,-3.2),0,.98);
+  const chance=clamp(skillFactor(1)*(1+roomStats().sales/100)*(interiorState().choice[1]&&roomStats().cases?1.08:1)*singleTraffic(c,price,ratio)*(1+shelfBonus(x,c)/100)*(.42+.002*S.rep+.055*S.singles+(x.jpAge===0?.15:0))*Math.pow(ratio,-3.2),0,.98);
   const buyers=Math.max(1,Math.floor((3+x.pop*.45)*areaMult()*(1+.3*S.singles)));
   let sold=0;
   for(let i=0;i<Math.min(c.qty,buyers);i++)if(Math.random()<chance)sold++;
@@ -2304,6 +2329,10 @@ function financeHtml(f,moving){
 }
 function changeProperty(moving,k,v){
  const f=moving?movePlan:startup;
+ if(k==='space'&&v!==f.space){
+  f.arrangements??={};f.arrangements[f.space]=roomMap(f);
+  f.layout=f.arrangements[v]??initialRoom[v];
+ }
  f[k]=v;
  if(k==='loan'){
   if(+$('loanAmount').value!==v)$('loanAmount').value=v;
@@ -2320,11 +2349,11 @@ function propertyEditor(moving){
  return pick('district',i,`<b>${a.name}</b><span>月${a.monthly}万 ・ 取得${a.fee}万</span><span>店頭需要 ${a.traffic}%</span>`);
  }).join('')}</div>
  <div class="localTrait">${districts[f.district].detail}</div>
- <h3>広さ</h3><div class="venueChoices">${premises.map((a,i)=>pick('space',i,`<b>${a.name}</b><span>陳列 ${Math.min(5,3+i+(moving?S.lv:0))}か所</span><span>＋${a.fee}万円</span>`)).join('')}</div>
+ <h3>広さ</h3><div class="venueChoices">${premises.map((a,i)=>pick('space',i,`<b>${a.name}</b><span>家具 ${initialRoom[i].length}区画 ・ 陳列 ${Math.min(5,3+i+(moving?S.lv:0))}か所</span><span>＋${a.fee}万円</span>`)).join('')}</div>
  <h3>フロア　<small>費用は家賃と取得費に適用</small></h3><div class="venueChoices">${stories.map((a,i)=>pick('story',i,`<b>${a.name}</b><span>費用 ${Math.round(a.rate*100)}%</span><span>客足 ${Math.round(a.flow*100)}%</span>`)).join('')}</div>
  <h3>物件の引き渡し</h3><div class="venueChoices fittings">${pick('used',0,'<b>標準</b><span>自由な売り場設計</span>')}${pick('used',1,'<b>居抜き</b><span>取得費 −25% ／ 上限 −12%</span>')}</div>
- ${moving?'':`<h3>開店時の内装</h3>${roomBook(planParts(f.plan||0),true)}<div class="roomStyle"><span>初期投資 <b>${cashText(q.cost+q.decor)}</b></span><span id="planCash">開業後 <b class="${col(q.left)}">${cashText(q.left)}</b></span></div>`}
- <h3>銀行融資　<small>年${+(q.rate*100).toFixed(2)}%・変動</small></h3>
+ ${moving?'':`<h3>開店時の内装</h3><div id="openingBook">${roomBook(planParts(f.plan||0),true)}</div><div class="roomStyle"><span>初期投資 <b>${cashText(q.cost+q.decor)}</b></span><span id="planCash">開業後 <b class="${col(q.left)}">${cashText(q.left)}</b></span></div>`}
+ ${siteLayout(moving)}<h3>銀行融資　<small>年${+(q.rate*100).toFixed(2)}%・変動</small></h3>
  <div class="tools"><label>追加借入 <input id="loanAmount" type="number" inputmode="numeric" min="0" max="${q.limit}" value="${f.loan}" oninput="changeProperty(${moving},'loan',this.valueAsNumber||0)"> 万円</label><button onclick="changeProperty(${moving},'loan',0)">借りない</button><button ${q.required>q.limit?'disabled':''} onclick="changeProperty(${moving},'loan',${q.required})">不足分 ${q.required}万円</button></div>
  <p class="sub">追加で最大${q.limit.toLocaleString()}万円。元金は「店舗・投資」で返済。かんたんモードでは余裕資金から自動返済します。</p>
  <div id="finPreview" aria-live="polite">${financeHtml(f,moving)}</div>`;
@@ -2335,10 +2364,10 @@ function setupVenue(){
 function moveDialog(){
  if(S.over||S.release)return;
  const f=floorState();
- movePlan={district:f.district,space:f.space,story:f.story??0,used:f.used??0,loan:0};
+ movePlan={layout:roomMap(f),district:f.district,space:f.space,story:f.story??0,used:f.used??0,loan:0};
  openM(`<div class="floorHead"><h2>本店の移転</h2><button onclick="closeM()">戻る</button></div>
  <p>現在　${addressName(f)}<br>月額家賃 ${cashText(shopRent(LV[S.lv])*S.infl*MAN/3)}</p>
- <p class="sub">在庫・設備・従業員を引き継ぎます。旧物件は残存簿価の半額で精算。陳列枠が減ると末尾の棚は休止します。</p>
+ <p class="sub">在庫・設備・従業員を引き継ぎます。広さを変えると標準配置から選べます。旧物件は残存簿価の半額で精算。陳列枠が減ると末尾の棚は休止します。</p>
  <h3>移転先　<small>10坪・1階・標準の基本料金</small></h3><div id="estate">${propertyEditor(true)}</div>
  <button class="pri" id="signLease" ${propertyQuote(movePlan,true).valid?'':'disabled'} onclick="requestMove()">見積もりを確認して移転</button>`);
 }
@@ -2354,7 +2383,7 @@ function commitMove(f){
  const from=addressName(S.floor),before=footfall();
  S.cash=q.left;S.loan=q.debt;S.asset+=q.cost-q.old;
  S.q.relocation=(S.q.relocation||0)+q.movingCost+q.old-q.refund;
- Object.assign(S.floor,{district:f.district,space:f.space,story:f.story,used:f.used,basis:q.cost});
+ Object.assign(S.floor,{layout:roomMap(f),district:f.district,space:f.space,story:f.story,used:f.used,basis:q.cost});
  for(const x of S.titles)if(x.status==='active')x.need=Math.round((x.need??x.lastDemand??0)*footfall()/before);
  movePlan=null;
  addNews(`【移転】${from}から${addressName(f)}へ。月額家賃 ${cashText(q.rent/3)}、追加借入 ${cashText(f.loan*MAN)}。`,'ac');
@@ -2408,7 +2437,7 @@ function pickFloor(ad,i){
 // 一度購入した内装は移転後も再利用できる。プレビューでは資金を動かさない。
 const roomParts=[
  ['空間デザイン',['白壁と木目',0],['深緑の蔦',12],['星空の紺',18],['桜色の格子',15]],
- ['ショーケース',['木枠',0],['真鍮ガラス',48],['発光ガラス',65],['白い飾り棚',38]],
+ ['ショーケース',['木枠',0],['真鍮ガラス',48],['発光ガラス',65],['桜のケース',38]],
  ['照明',['直管ライト',0],['琥珀ランプ',9],['リングLED',14],['和紙の提灯',12]],
  ['床仕上げ',['タイル',0],['森の絨毯',5],['星の羅針盤',8],['桜の大理石',6]]
 ];
@@ -2432,16 +2461,10 @@ function decorPrice(i,k){
 function renovationCost(parts){return parts.reduce((n,k,i)=>n+decorPrice(i,k),0)}
 const planParts=k=>[k,k,k,k];
 const planCost=k=>roomParts.reduce((sum,row)=>sum+row[k+1][1]*MAN,0);
-const planText=['白壁に木の棚。仕入れに資金を残す街の専門店。','蔦と真鍮のケースに琥珀色の灯り。','星空の天井と青い光に包まれる対戦席。','桜の枝と格子戸。昼の光が差し込む売り場。'];
+const planText=['木の棚と日差しが温かい街の専門店。','緑の壁とステンドグラスに琥珀色の灯り。','青い光と巨大スクリーンの競技店。','桜の枝と格子戸。昼の光が差し込む売り場。'];
 const planEffect=['追加費用なし','買取広告の来店客 ＋1人','イベント広告の店頭需要 ＋5％','初心者向けパックの需要 ＋5％'];
 function fullPlan(parts=interiorState().choice){return parts.every(k=>k===parts[0])?parts[0]:-1}
 // Coordinates in one 768 × 512 panel of the original illustrated atlas.
-const caseCuts=[
- ['130 290 303 262 371 263 372 385 316 445 317 512 130 512','590 268 642 269 768 304 768 512 617 512 575 414 575 344'],
- ['0 338 41 326 84 338 84 167 112 155 155 154 258 177 257 277 277 276 342 264 348 351 282 426 266 428 266 450 220 512 0 512','768 291 589 263 560 262 559 342 574 380 594 397 594 424 654 512 768 512'],
- ['0 303 185 276 257 274 279 339 275 380 129 512 0 512','768 293 619 273 554 273 531 339 533 377 674 512 768 512'],
- ['0 334 46 325 53 330 100 319 109 312 283 277 334 267 334 327 309 345 309 395 194 512 0 512','768 334 608 278 569 277 569 402 662 512 768 512']
-];
 function cutShape(coords){
  const v=coords.split(' ').map(Number),pts=[];
  for(let j=0;j<v.length;j+=2)pts.push((v[j]/7.68).toFixed(2)+'% '+(v[j+1]/5.12).toFixed(2)+'%');
@@ -2459,19 +2482,93 @@ function lightArt(k){
  if(k===2)return plate('ellipse(30% 13.3% at 52.4% 5%)',-2.4)+plate('ellipse(13.2% 3.8% at 53% 21.1%)',-3);
  return [[663,52,47,45,21],[549,131,21,21,32],[523,170,13,13,39]].map(([x,y,a,b,t])=>[t,100-t].map(to=>pendant(x,y,a,b,to-x/7.68)).join('')).join('');
 }
-function interiorArt([w,g,l,m]){
- const cases=caseCuts[g].map((p,i)=>`<i class="cabinet side${i}" style="clip-path:${cutShape(p)}"></i>`).join('');
- return `<span class="scene" aria-hidden="true" style="--wall:${panelPos(w)};--case:${panelPos(g)};--lamp:${panelPos(l)};--floor:${panelPos(m)}">
- <i class="shell"></i><i class="deck floor${m}"></i><i class="cabinets case${g}">${cases}</i><i class="lamps bulb${l}">${lightArt(l)}</i></span>`;
+// Each digit is one fixture, ordered from the far wall to the entrance.
+const initialRoom=['2011','202101','200211112002'];
+function roomMap(f){
+ const original=initialRoom[f.space];
+ return typeof f.layout==='string'&&f.layout.length===original.length&&/^[012]+$/.test(f.layout)?f.layout:original;
 }
+function roomStats(f=floorState()){
+ const map=roomMap(f),cols=2+f.space;
+ let cases=0,tables=0,sales=0,traffic=0;
+ for(let i=0;i<map.length;i++){
+  if(map[i]==='1'){cases++;sales+=i>=map.length-cols?3:2}
+  if(map[i]==='2'){tables++;traffic+=i<cols?2:1}
+ }
+ return {cases,tables,sales,traffic};
+}
+function duelLevel(){return roomStats().tables?S.duel:0}
+function furnitureAt(f,i){
+ const cols=2+f.space,row=Math.floor(i/cols),depth=row/(f.space===2?2:1);
+ const spread=[42,30,22.5][f.space]*(.84+.16*depth);
+ return [50+(i%cols-(cols-1)/2)*spread,[66,64,56][f.space]+depth*[29,31,40][f.space],[42,30,23][f.space]*(.82+.18*depth)];
+}
+function fittingSprite(n){
+ return `<i class="fittingArt" style="left:${n%2?-100:0}%;height:${n>=4?267:310}%;top:-${[0,96,167.5][Math.floor(n/2)]}%"></i>`;
+}
+function interiorArt([w,g,l,m],target){
+ const f=target&&typeof target==='object'?target:floorState();
+ const items=Array.from(roomMap(f),(v,i)=>{
+  if(v==='0')return '';
+  const [x,y,width]=furnitureAt(f,i);
+  return `<i class="fitting" style="left:${x}%;top:${y}%;width:${width}%">${fittingSprite(v==='1'?g:w===2?5:4)}</i>`;
+ }).join('');
+ return `<span class="scene space${f.space}" aria-hidden="true" style="--wall:${panelPos(w)};--lamp:${panelPos(l)};--floor:${panelPos(m)}">
+ <i class="shell"></i><i class="deck floor${m}"></i><i class="lamps bulb${l}">${lightArt(l)}</i>${items}</span>`;
+}
+let layoutDraft=null,placeTool=1;
+function layoutTarget(mode){return mode===0?startup:mode===1?movePlan:layoutDraft}
+function layoutSummary(f){
+ const {cases,tables}=roomStats(f);
+ return `${premises[f.space].name}　ケース ${cases}台　対戦卓 ${tables}台（${tables*4}席）`;
+}
+function layoutEditor(mode){
+ const f=layoutTarget(mode),map=roomMap(f),stats=roomStats(f),parts=mode===0?planParts(f.plan||0):interiorState().choice;
+ const names=['空き','ケース','対戦卓'];
+ return `<div class="layoutStatus">${layoutSummary(f)}</div>
+ <div class="room layoutView">${interiorArt(parts,f)}</div>
+ <div class="layoutTools">${[1,2,0].map(k=>`<button aria-pressed="${placeTool===k}" onclick="layoutAction(${mode},-1,${k})">${k?names[k]:'撤去'}</button>`).join('')}</div>
+ <div class="layoutMap" style="--cols:${f.space+2}">${Array.from(map,(v,i)=>`<button class="tile${v}" aria-label="奥から${1+Math.floor(i/(f.space+2))}列目 左から${1+i%(f.space+2)}番 ${names[v]}" onclick="layoutAction(${mode},${i})">${v==='0'?'＋':names[v]}</button>`).join('')}</div>
+ <div class="layoutBase"><span>↑ 奥　／　手前が入口</span><button onclick="layoutAction(${mode},-2)">標準配置</button><button onclick="layoutAction(${mode},-3)">全撤去</button></div>
+ <p class="layoutBuff">シングル販売 ＋${stats.sales}%　集客 ＋${stats.traffic}%</p>
+ ${stats.tables?'':'<p class="bad">対戦卓がない間は大会と対戦設備の効果が休止します。維持費はかかります。</p>'}`;
+}
+function layoutAction(mode,i,k){
+ const f=layoutTarget(mode);if(!f)return;
+ const map=roomMap(f);
+ if(i===-1)placeTool=k;
+ else if(i===-2)f.layout=initialRoom[f.space];
+ else if(i===-3)f.layout='0'.repeat(map.length);
+ else if(i>=0&&i<map.length)f.layout=map.slice(0,i)+placeTool+map.slice(i+1);
+ $('arrange'+mode).innerHTML=layoutEditor(mode);
+ if(mode===0)$('openingBook').innerHTML=roomBook(planParts(f.plan||0),true);
+}
+function editLayout(){
+ if(S.over)return;
+ const f=floorState();layoutDraft={space:f.space,layout:roomMap(f)};placeTool=1;
+ openM(`<div class="floorHead"><h2>家具の配置</h2><button onclick="layoutDraft=null;closeM()">戻る</button></div>
+ <div id="arrange2">${layoutEditor(2)}</div><button class="pri layoutSave" onclick="saveLayout()">この配置で営業する</button>${layoutGuide()}`);
+}
+function saveLayout(){
+ if(!layoutDraft||S.over||layoutDraft.space!==floorState().space)return;
+ S.floor.layout=roomMap(layoutDraft);layoutDraft=null;closeM();save();render();
+}
+function layoutGuide(){
+ return '<p class="sub">家具を選んで区画をタップ。置き替えは無料です。入口のケースは販売に、奥の対戦卓は集客に有利です。大会には対戦卓とデュエルスペースへの投資が必要です。</p>';
+}
+function siteLayout(moving){
+ const mode=+moving;
+ return `<details class="layoutSetup"${moving?' open':''}><summary>家具の配置　${roomMap(layoutTarget(mode)).length}区画</summary><div id="arrange${mode}">${layoutEditor(mode)}</div>${layoutGuide()}</details>`;
+}
+
 
 function roomBook(parts,opening){
  const active=fullPlan(parts),v=decorValue(parts),price=i=>opening?planCost(i):renovationCost(planParts(i));
- return `<div class="roomBook"><figure><div class="room">${interiorArt(parts)}</div>
+ return `<div class="roomBook"><figure><div class="room">${interiorArt(parts,opening?startup:floorState())}</div>
  <figcaption><strong><span>${v.theme}</span><span>印象 ${v.score}点</span></strong>
  ${active<0?parts.map((k,i)=>roomParts[i][k+1][0]).join(' ・ '):planText[active]}<br>
  <b class="ac">${active<0?'セット効果なし':planEffect[active]}</b></figcaption></figure>
- ${!opening&&decorTab>=0?equipment(parts):`<div class="planGrid">${roomThemes.map((name,i)=>`<button aria-pressed="${active===i}" onclick="${opening?"changeProperty(false,'plan',"+i+")":"tryPlan("+i+")"}"><span class="sample">${interiorArt(planParts(i))}</span>${name}<small>${price(i)?cashText(price(i)):opening?'標準仕様':'所有済み'}</small></button>`).join('')}</div>`}</div>`;
+ ${!opening&&decorTab>=0?equipment(parts):`<div class="planGrid">${roomThemes.map((name,i)=>`<button aria-pressed="${active===i}" onclick="${opening?"changeProperty(false,'plan',"+i+")":"tryPlan("+i+")"}"><span class="sample">${interiorArt(planParts(i),opening?startup:floorState())}</span>${name}<small>${price(i)?cashText(price(i)):opening?'標準仕様':'所有済み'}</small></button>`).join('')}</div>`}</div>`;
 }
 function tryPlan(i){decorDraft=planParts(i);$('decorPanel').innerHTML=decorPanel()}
 
@@ -2486,14 +2583,14 @@ function equipment(parts){
  const i=decorTab;
  return `<div class="planGrid">${roomParts[i].slice(1).map(([name],k)=>{
  const preview=parts.slice();preview[i]=k;
- return `<button aria-pressed="${parts[i]===k}" onclick="tryDecor(${i},${k})"><span class="sample closeup part${i}">${interiorArt(preview)}</span>${name}<small>${decorPrice(i,k)?yen(decorPrice(i,k)):'所有済み'}</small></button>`;
+ return `<button aria-pressed="${parts[i]===k}" onclick="tryDecor(${i},${k})"><span class="sample closeup part${i}">${interiorArt(preview,i===1?{space:0,layout:"0011"}:floorState())}</span>${name}<small>${decorPrice(i,k)?yen(decorPrice(i,k)):'所有済み'}</small></button>`;
  }).join('')}</div>`;
 }
 function decorPanel(){
  const d=decorDraft,v=decorValue(d),cost=renovationCost(d),changed=d.some((k,i)=>k!==interiorState().choice[i]);
  return `<div class="fitTabs">${['一式','空間','ケース','照明','床'].map((label,j)=>`<button aria-pressed="${decorTab===j-1}" onclick="switchDecor(${j-1})">${label}</button>`).join('')}</div>
  ${roomBook(d,false)}
- <div class="roomStyle"><span>印象 ${decorValue().score} → <b>${v.score}点</b></span><span>評判目標 ${signedValue(v.effect)}　${d[1]?'シングル販売確率 ×1.08':''}</span></div>
+ <div class="roomStyle"><span>印象 ${decorValue().score} → <b>${v.score}点</b></span><span>評判目標 ${signedValue(v.effect)}　${d[1]&&roomStats().cases?'シングル販売確率 ×1.08':''}</span></div>
  <div class="roomStyle"><span>改装費 <b>${cashText(cost)}</b>　残金 <span class="${col(S.cash-cost)}">${cashText(S.cash-cost)}</span></span><button class="pri" ${!changed||S.cash<cost?'disabled':''} onclick="applyDecor()">${S.cash<cost?'資金不足':'この内装に決定'}</button></div>`;
 }
 
@@ -2529,20 +2626,20 @@ function vFloor(){
   return `<button ${S.over?'disabled':''} class="floorPin ${ad?'board':''}" style="left:${x}%;top:${y}%" onclick="pickFloor(${ad},${i})">${!ad&&k&&T(+k)?coverArt(T(+k)):''}<small>${name}</small><b>${k?value:ad?'＋ 広告':'＋ 陳列'}</b></button>`;
  }).join('');
  return `<div class="floorHead"><h2>店内</h2><span>${LV[S.lv].name}　家賃 ${yen(shopRent(LV[S.lv])*S.infl*MAN)}／3か月</span></div>
- ${venueSummary()}${roomSummary()}<div class="floorHint"><button type="button" aria-pressed="false" onclick="toggleSigns(this)">札を隠す</button> 棚で陳列、<b>青い札</b>で広告を設定</div>
+ ${venueSummary()}${roomSummary()}<div class="layoutLine"><span>${layoutSummary(f)}</span><button class="pri" onclick="editLayout()" ${S.over?'disabled':''}>家具を配置</button></div><div class="floorHint"><button type="button" aria-pressed="false" onclick="toggleSigns(this)">札を隠す</button> 棚で陳列、<b>青い札</b>で広告を設定</div>
  <div class="room">${interiorArt(interiorState().choice,"store")}${marks(shelfZones.slice(0,shelfCount()),false)}${marks(boards,true)}</div>
  <div class="lease"><span>買取客 <b>次回 ＋${buy}人</b></span><span>イベント告知 <b>店頭需要 ＋${ev}%</b></span><span>大会の評判 <b>＋${ev?1:0} 上乗せ</b></span></div>
  <details><summary>売り場の効果</summary>${shelfZones.slice(0,shelfCount()).map(([n,,,p,c],i)=>`<p>${n}　${shelfName(f.shelves[i])} ${f.shelves[i]?`<br><small>${['rare','basic','single'].includes(f.shelves[i])?'':`パック需要 ＋${p}%　`}${f.shelves[i]==='new'?'':`シングル販売確率 ×${(1+c/100).toFixed(2)}`}</small>`:''}</p>`).join('')}<p>設定は自動保存。買取広告は次の来店分から、大会の評判は対戦席で大会を開いたときに反映します。</p></details>`;
 }
 
-function newGame(shop,oi,easy,step,perk=0,district=0,space=0,story=0,used=0,loan=0,plan=0){
+function newGame(shop,oi,easy,step,perk=0,district=0,space=0,story=0,used=0,loan=0,plan=0,layout=null){
  S={shop:shop||'カードショップ',W:mkWorld(),origin:oi|0,easy:easy!==false,step:step||4,t:0,cash:500*MAN,loan:0,rate:0.03,rep:30,lv:0,branches:0,staff:1,ad:0,
   duel:0,singles:0,research:0,training:0,online:0,overseas:0,asset:300*MAN,
   econ:1,boom:1,fx:130,phi:R(0,6.28),phi2:R(0,6.28),recess:0,boomShock:0,tariff:0,infl:1,
   titles:[],rivals:[],news:[],hist:[],pl:null,yearPL:0,lossCarry:0,years:[],offer:null,nid:1,over:false,
   q:{liqRev:0,liqCogs:0},chainT:RI(20,40),cumProfit:0};
  S.interior={choice:planParts(plan),owned:plan?[plan,10+plan,20+plan,30+plan]:[]};
- S.floor={district,space,story,used,shelves:[],posters:['','','']};
+ S.floor={layout:roomMap({space,layout}),district,space,story,used,shelves:[],posters:['','','']};
  initLife();S.perk=historyLevel()?perk:0;
  S.pubs=S.W.pubs;S.fx=S.W.fxC;
  const rn=RNAME.slice().sort(()=>Math.random()-.5);
@@ -2689,7 +2786,7 @@ function reqStaff(){return LV[S.lv].req+4*S.branches+[0,1,3][S.online]+[0,1,5][S
 function areaMult(){return LV[S.lv].area+1.0*S.branches}
 function capacity(){const sv=clamp(S.staff/reqStaff(),0.3,1);return Math.round((shopCap(LV[S.lv])+5000*S.branches)*skillFactor(0)*sv*(S.capK||1)*((M().student&&S.t<8)||S.t<(S.side||0)?0.8:1))}
 function attract(){const sv=clamp(S.staff/reqStaff(),0.3,1.1);const adF=1+0.22*(M().ad||1)*Math.log2(1+S.ad/(20*MAN));
- return (1+.02*genresWon().size+.03*S.fans.filter(f=>f.pro).length+.05*partnerCount())*(10+S.rep)*LV[S.lv].af*(1+((M().duel||0.15)+(S.concept===2?0.05:0)+(star('judge')?0.05:0))*S.duel)*adF*(0.4+0.6*sv)*(1+0.06*S.training)*(S.buzz>0?1.25:1)}
+ return (1+.02*genresWon().size+.03*S.fans.filter(f=>f.pro).length+.05*partnerCount())*(10+S.rep)*LV[S.lv].af*(1+((M().duel||0.15)+(S.concept===2?0.05:0)+(star('judge')?0.05:0))*duelLevel())*(1+roomStats().traffic/100)*adF*(0.4+0.6*sv)*(1+0.06*S.training)*(S.buzz>0?1.25:1)}
 function rivalSum(){return (floorState().district===3?.5:1)*S.rivals.filter(r=>r.alive).reduce((s,r)=>s+r.str*(r.partner?.5:r.war>0?1.3:1),0)*Math.pow(areaMult(),0.75)}
 function share(){const A=attract();return A/(A+rivalSum())}
 function refPrice(x){let m=1;if(x.pop>60&&!x.reprint)m=1+(x.pop-60)/40*0.6*(0.5+x.coll);if(x.pop<15&&x.jpAge>2)m=0.8;return x.msrp*m}
@@ -2801,7 +2898,7 @@ function quarter(silent){
  const fill=pl.demand>0?1-pl.unmet/pl.demand:1;
  const sv=clamp(S.staff/reqStaff(),0.3,1.1);
  pl.personal.ambience=decorValue().effect;
- const target=clamp(20+pl.personal.team+pl.personal.ambience+pl.personal.effect+(floorState().district===0?3:0)+(M().rep||0)+(S.repB||0)+(star('host')?6:0)+5*S.duel+3*S.training+3*S.lv+(Math.min(sv,1)-0.8)*40+clamp((fill-0.7)/0.3*12,-25,12)+(repW?repPrice/repW:0)+(carryable?carried/carryable*10:0)+Math.min(8,S.ad/(100*MAN)*3),0,100);
+ const target=clamp(20+pl.personal.team+pl.personal.ambience+pl.personal.effect+(floorState().district===0?3:0)+(M().rep||0)+(S.repB||0)+(star('host')?6:0)+5*duelLevel()+3*S.training+3*S.lv+(Math.min(sv,1)-0.8)*40+clamp((fill-0.7)/0.3*12,-25,12)+(repW?repPrice/repW:0)+(carryable?carried/carryable*10:0)+Math.min(8,S.ad/(100*MAN)*3),0,100);
  pl.fill=fill;pl.repTarget=target;
  S.rep=clamp(S.rep+(target-S.rep)*0.18,0,100);
  // 6. 年度末：法人税
@@ -3041,10 +3138,10 @@ const incidents={
  line:{area:'発売日',when:()=>S.titles.some(x=>x.status==='active'&&x.pop>=40),title:'購入列が隣の店の入口まで',story:'人気パックを求める行列に、何度も並び直す人がいます。隣の店からも苦情が入りました。',options:[
  ['誘導員を手配し、整理券を配る',8,1,0,'通路を確保。購入上限も守られ、家族連れにも商品が届きました。'],
  ['いったん列を解散し、抽選販売へ',0,-1,6,'混雑は解消しましたが、遠方から来た人は残念そうです。']]},
- sleeve:{area:'大会',when:()=>S.duel>0,title:'特定のスリーブだけに傷',story:'決勝の開始直前、主力カードの裏だけ同じ角に傷があると対戦相手から申告がありました。',options:[
+ sleeve:{area:'大会',when:()=>duelLevel()>0,title:'特定のスリーブだけに傷',story:'決勝の開始直前、主力カードの裏だけ同じ角に傷があると対戦相手から申告がありました。',options:[
  ['予備スリーブを提供し、全枚交換',2,1,0,'両者で裏面を確認し、予定どおり決勝を始めました。'],
  ['店長がレジを離れ、交換と検査に立ち会う',0,0,4,'公平に再開できましたが、会計待ちのお客さんが数組帰りました。']]},
- deck:{area:'対戦席',when:()=>S.duel>0,title:'同じデッキケースを取り違え',story:'閉店間際に「中身が自分のデッキじゃない」と電話。店にも同じ色のケースが残っています。',options:[
+ deck:{area:'対戦席',when:()=>duelLevel()>0,title:'同じデッキケースを取り違え',story:'閉店間際に「中身が自分のデッキじゃない」と電話。店にも同じ色のケースが残っています。',options:[
  ['持ち主を照合し、補償付きで配送',2,1,0,'中身の特徴で本人を確認。週末の大会に間に合いました。'],
  ['中身を照合して店頭で引き渡す',0,-1,0,'無事に両者に戻りましたが、遠方のお客さんは大会に間に合いませんでした。']]},
  shipment:{area:'通販',when:()=>S.online>0,title:'同名カードの別イラストを誤発送',story:'限定イラスト版の注文に通常版が届いたとの連絡。同じ商品番号で複数の注文が入っています。',options:[
@@ -3329,7 +3426,7 @@ function starsHtml(){const st=S.stars||[],cd=S.cands||[],up=yen(40*MAN*S.infl);
 /* ================= 店舗大会 ================= */
 function setTour(v){if(v==='auto')S.tourAuto=true;else{S.tourAuto=false;S.tourId=v==='none'?null:+v}save()}
 function runTournament(){
- if(!S.duel)return;
+ if(!duelLevel())return;
  let x=null;
  if(S.easy&&S.tourAuto!==false)x=S.titles.filter(v=>v.status==='active'&&v.pop>=15).sort((a,b)=>b.pop-a.pop)[0]; // おまかせ：いちばん人気のタイトル
  else if(S.tourId!=null)x=T(S.tourId);
@@ -3435,7 +3532,8 @@ function vAlbum(){
 }
 function yearPanel(){
  let h=`<div class="mission"><b>今年の目標　</b>${misText()}`;
- if(S.duel){
+ if(S.duel&&!duelLevel())h+='<p class="sub">対戦卓が未配置です。店内に対戦卓を置くと大会を再開できます。</p>';
+ if(duelLevel()){
   const l=S.titles.filter(x=>x.status==='active'&&x.pop>=5).sort((a,b)=>b.pop-a.pop).slice(0,8),cur=S.easy&&S.tourAuto!==false?'auto':(S.tourId??'none');
   h+=`<div style="margin-top:6px"><b>🏆 今年の店舗大会：</b><select onchange="setTour(this.value)">${S.easy?`<option value="auto" ${cur==='auto'?'selected':''}>店員におまかせ</option>`:''}<option value="none" ${cur==='none'?'selected':''}>開かない</option>${l.map(x=>`<option value="${x.id}" ${cur==x.id?'selected':''}>${x.name}（人気 ${Math.round(x.pop)}）</option>`).join('')}</select>
   <span class="sub">開催費 ${yen(man(30)*S.duel)} ・ 人気と評判アップ</span></div>`;
@@ -3876,7 +3974,7 @@ function intro(){const W=S.W,o=ORIGINS[S.origin];
  <p style="text-align:right"><button class="pri" onclick="closeM()">はじめる</button></p>`)}
 function beginRun(){
  if(!propertyQuote(startup,false).valid)return;
- const start=()=>{choosing=false;newGame(selN.trim().replace(/[<>&]/g,''),selO,selE,selS,selPerk,startup.district,startup.space,startup.story,startup.used,startup.loan,startup.plan);window.scrollTo?.(0,0)};
+ const start=()=>{choosing=false;newGame(selN.trim().replace(/[<>&]/g,''),selO,selE,selS,selPerk,startup.district,startup.space,startup.story,startup.used,startup.loan,startup.plan,roomMap(startup));window.scrollTo?.(0,0)};
  if(lsGet(SAVE))ask('保存中の店を上書きして、新しい店で始めますか？',start);else start();
 }
 
