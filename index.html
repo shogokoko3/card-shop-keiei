@@ -1227,6 +1227,25 @@ body:has(#modal.on){overflow:hidden}
 #modal .room.layoutView{max-width:min(100%,43vh)}
 @media(max-width:420px){.models button{font-size:12px}.models small{font-size:11px}.layoutMap button{font-size:11px}.layoutStatus{font-size:12px}}
 
+</style><style>.arenaSummary,.arenaLine{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.arenaSummary{margin-top:12px;padding-top:10px;border-top:1px solid #ad94504d}
+.arenaSummary b,.arenaHistory summary{color:var(--ac)}
+.arenaHistory{margin:12px 0}
+.arenaHistory summary{cursor:pointer;padding:10px;background:#25271f}
+#modal .box:has(#tourney){max-width:610px}
+#tourney label{font-size:14px;display:block;margin:9px 0;color:#e5ceaa}
+#tourney [hidden]{display:none}
+#tourney input,#tourney select,#tourSave{display:block;width:100%;min-width:0;font-size:16px;margin-top:4px;min-height:42px}
+#tourSave{position:sticky;bottom:0;z-index:1}
+.arenaFees{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:4px}
+.arenaFees button{font-size:13px;min-height:38px;padding:6px 0}
+.arenaResult{margin:10px 0;border:1px solid #776540;border-radius:10px;padding:12px;background:#101b18;font-size:14px;line-height:1.6}
+.arenaBar{height:8px;border-radius:4px;background:#38433f;margin:7px 0;overflow:hidden}
+.arenaBar i{display:block;height:100%;background:linear-gradient(90deg,#5aae98,#f9d885)}
+.arenaResult p{margin:7px 0}
+.arenaLine:last-child{padding-top:6px;margin-top:6px;border-top:1px solid #534c3d}
+.arenaLine strong{font-size:18px}
+@media(max-width:420px){#tourney .sub,.arenaResult .sub,.arenaFees button{font-size:12px}.arenaResult{padding:8px;font-size:13px}.arenaLine strong{font-size:16px}.arenaFees button{letter-spacing:-.5px}}
 </style></head>
 <body>
 <div id="app"></div>
@@ -2850,7 +2869,7 @@ function vFloor(){
  }).join('');
  return `<div class="floorHead"><h2>店内</h2><span>${LV[S.lv].name}　家賃 ${yen(shopRent(LV[S.lv])*S.infl*MAN)}／3か月</span></div>
  ${venueSummary()}${roomSummary()}<div class="layoutLine"><span>${layoutSummary(f)}</span><button class="pri" onclick="editLayout()" ${S.over?'disabled':''}>家具を購入・配置</button></div><div class="floorHint"><button type="button" aria-pressed="false" onclick="toggleSigns(this)">札を隠す</button> 棚で陳列、<b>青い札</b>で広告を設定</div>
- <div class="room">${interiorArt(interiorState().choice,"store")}${marks(shelfZones.slice(0,shelfCount()),false)}${marks(boards,true)}</div>${cabinetPanel()}
+ <div class="room">${interiorArt(interiorState().choice,"store")}${marks(shelfZones.slice(0,shelfCount()),false)}${marks(boards,true)}</div>${eventSummary()}${cabinetPanel()}
  <div class="lease"><span>買取客 <b>次回 ＋${buy}人</b></span><span>イベント告知 <b>店頭需要 ＋${ev}%</b></span><span>大会の評判 <b>＋${ev?1:0} 上乗せ</b></span></div>
  <details><summary>売り場の効果</summary>${shelfZones.slice(0,shelfCount()).map(([n,,,p,c],i)=>`<p>${n}　${shelfName(f.shelves[i])} ${f.shelves[i]?`<br><small>${['rare','basic','single'].includes(f.shelves[i])?'':`パック需要 ＋${p}%　`}${f.shelves[i]==='new'?'':`シングル販売確率 ×${(1+c/100).toFixed(2)}`}</small>`:''}</p>`).join('')}<p>設定は自動保存。買取広告は次の来店分から、大会の評判は対戦席で大会を開いたときに反映します。</p></details>`;
 }
@@ -3049,6 +3068,8 @@ function quarter(silent){
   S.release=true;save();render();window.scrollTo?.(0,0);return 'pricing';
  }
  }else S.release=false;
+ const tournament=S.t%4===0?runTournament():null;
+ if(tournament)S.lastTournament=tournament;
  S.cards.forEach(c=>c.today=quote(c));
  // 2. 人気の変動（発売・加齢）
  S.titles.forEach(x=>{
@@ -3100,12 +3121,14 @@ function quarter(silent){
  if(S.feature)S.feature.quarters.push(featureSales);
  // 4. 損益
  const I=S.infl;
- pl.rev=pl.store+pl.online+pl.os+pl.singles+S.q.liqRev;pl.cogs+=S.q.liqCogs;pl.liq=S.q.liqRev-S.q.liqCogs;
+ pl.tournament=tournament;
+ pl.entryFees=tournament?.income||0;pl.eventCost=tournament?.cost||0;
+ pl.rev=pl.entryFees+pl.store+pl.online+pl.os+pl.singles+S.q.liqRev;pl.cogs+=S.q.liqCogs;pl.liq=S.q.liqRev-S.q.liqCogs;
  pl.gross=pl.rev-pl.cogs;
  pl.wage=payroll();settleHome(pl);settleTeam(pl);
  pl.rent=(shopRent(LV[S.lv])+160*S.branches)*MAN*I;
  pl.ad=S.ad;
- pl.other=pl.coaching+(10+8*S.lv+5*S.duel+UPKEEP.online[S.online]+UPKEEP.overseas[S.overseas]+UPKEEP.research[S.research])*MAN*I*(M().other||1)+(S.stars||[]).length*40*MAN*I;
+ pl.other=pl.eventCost+pl.coaching+(10+8*S.lv+5*S.duel+UPKEEP.online[S.online]+UPKEEP.overseas[S.overseas]+UPKEEP.research[S.research])*MAN*I*(M().other||1)+(S.stars||[]).length*40*MAN*I;
  pl.dep=S.asset*0.025;
  pl.trouble=S.q.trouble||0; // 対応時に支払い済み。利益にだけ反映
  pl.relocation=S.q.relocation||0;
@@ -3161,7 +3184,7 @@ function quarter(silent){
  return true;
 }
 /* 1ターン = S.step 四半期（既定は4＝1年）。内部では四半期ごとに計算し、結果を合算して見せる */
-const AGG=['coaching','relocation','trouble','bought','paid','cardRev','cardCost','pieces','opened','store','online','os','singles','cogs','rev','gross','wage','rent','ad','other','dep','op','interest','ord','tax','net','boxes','demand','unmet','liq'];
+const AGG=['entryFees','eventCost','coaching','relocation','trouble','bought','paid','cardRev','cardCost','pieces','opened','store','online','os','singles','cogs','rev','gross','wage','rent','ad','other','dep','op','interest','ord','tax','net','boxes','demand','unmet','liq'];
 function nextLabel(){return ['','次の四半期へ','次の半年へ','','次の年へ'][S.step||4]}
 function endTurn(silent){
  if(!S||S.over)return;
@@ -3171,7 +3194,7 @@ function endTurn(silent){
   if(!available.length)return false;
   pickEv(available[Math.floor(Math.random()*available.length)],true);
  }
- if(!S.release&&S.t%4===0)runTournament(); // 年の初めに店舗大会
+
  const rmark=(S.reviews||[]).length,step=S.step||4,mark=S.reportMark??S.newsSeq,first={},a={top:{},n:0,share:0,capF:1,div:0};
  AGG.forEach(k=>a[k]=0);
  S.titles.forEach(x=>first[x.id]=x.order);
@@ -3180,7 +3203,7 @@ function endTurn(silent){
   const state=quarter(silent);
   if(state==='pricing')return false;
   if(state===false){if(i===0)return false;break}
-  const p=S.pl;aggregateHome(a,p.personal);AGG.forEach(k=>a[k]+=p[k]||0);(a.cardSales??=[]).push(...(p.cardSales||[]));a.div+=p.div||0;a.n++;a.share+=p.share;a.capF=Math.min(a.capF,p.capF);
+  const p=S.pl;if(p.tournament)a.tournament=p.tournament;aggregateHome(a,p.personal);AGG.forEach(k=>a[k]+=p[k]||0);(a.cardSales??=[]).push(...(p.cardSales||[]));a.div+=p.div||0;a.n++;a.share+=p.share;a.capF=Math.min(a.capF,p.capF);
   p.top.forEach(t=>{const o=a.top[t.n]||(a.top[t.n]={n:t.n,sold:0,rev:0,d:0});o.sold+=t.sold;o.rev+=t.rev;o.d+=t.d});
  }
  // くわしいモード：入力欄にはプレイヤーが決めた数を戻す
@@ -3648,17 +3671,110 @@ function starsHtml(){const st=S.stars||[],cd=S.cands||[],up=yen(40*MAN*S.infl);
   cd.map((s,i)=>`<div class="card"><button class="starProfile" onclick="openTeam('special',${s.id})">${staffFace(s)}詳細を見る</button><h3>${s.name} <small class="sub">（今年の候補）</small></h3><div><b>${STAR[s.k].n}</b>：${STAR[s.k].d}</div><div class="sub">契約金 ${yen(starCost())}＋特別手当 ${up}／期</div><button onclick="hireStar(${i})" ${S.cash<starCost()||st.length>=starSlots()?'disabled':''}>雇う</button></div>`).join('')+
   `</div><div class="sub">名物スタッフは通常人員とは別枠です。候補は毎年入れ替わります。雇える人数は本店の大きさで決まります（いまは${starSlots()}人まで）。</div>`}
 /* ================= 店舗大会 ================= */
-function setTour(v){if(v==='auto')S.tourAuto=true;else{S.tourAuto=false;S.tourId=v==='none'?null:+v}save()}
-function runTournament(){
- if(!duelLevel())return;
- let x=null;
- if(S.easy&&S.tourAuto!==false)x=S.titles.filter(v=>v.status==='active'&&v.pop>=15).sort((a,b)=>b.pop-a.pop)[0]; // おまかせ：いちばん人気のタイトル
- else if(S.tourId!=null)x=T(S.tourId);
- if(!x||x.status!=='active')return;
- const cost=man(30)*S.duel;if(S.cash<cost)return;
- gain(-cost);x.shock+=8*(star('judge')?1.5:1);x.tour=4;x.loyal++;repAdd(posterBonus('event')?3:2);
- addNews(`『${x.name}』の店舗大会を開きました。常連が増え、このタイトルの売れ行きが上がります。`,'good');
+const eventPrizes=[
+ {name:'景品なし',unit:0},
+ {name:'参加賞パック',unit:200,each:true},
+ {name:'限定スリーブ',unit:400,each:true},
+ {name:'優勝者にボックス',unit:4800},
+ {name:'上位入賞者にプレイマット',unit:1800}
+];
+let eventDraft=null;
+function eventPlan(){
+ const fallback=S.tourAuto===true||S.easy&&S.tourAuto!==false?'auto':S.tourId==null?'none':String(S.tourId);
+ return {game:fallback,fee:500,prize:1,count:1,...S.eventPlan};
 }
+function eventGames(){
+ return S.titles.filter(x=>x.status==='active').sort((a,b)=>b.pop-a.pop);
+}
+function eventForecast(d){
+ const games=eventGames(),x=d.game==='auto'?games[0]:games.find(v=>String(v.id)===d.game);
+ const cap=roomStats().seats,prize=eventPrizes[d.prize],count=d.prize?d.count:0;
+ const reason=d.game==='none'?'開催なし':!S.duel?'デュエルスペースへの投資が必要です':!cap?'対戦卓を設置してください':!x?'開催できるタイトルを選び直してください':'';
+ if(reason)return {reason,cap};
+ const unit=prize.unit,rate=posterBonus('event'),judge=star('judge');
+ const appeal=prize.each?unit*count:unit*count/Math.max(4,cap);
+ const interest=(2+x.pop*.19+S.rep*.10+2*S.duel+(judge?3:0))*(1+rate/40);
+ const requests=Math.max(0,Math.round(interest*Math.exp((500-d.fee)/1250)*(1+Math.min(1.6,appeal/1250))));
+ const players=Math.min(cap,requests),units=prize.each?players*count:d.prize===4?Math.min(count,players):count;
+ const income=players*d.fee,awards=unit*units,ops=Math.round((600+60*players)*S.infl),cost=ops+awards;
+ const reward=['なし','全員に'+count+'パック','全員にスリーブ'+count+'個','優勝者に'+count+'箱','上位'+units+'人にプレイマット'][d.prize];
+ return {gameId:x.id,title:x.name,fee:d.fee,reward,requests,players,cap,income,awards,ops,cost,net:income-cost,rate,judge,
+ reason:players<2?'参加希望者が2人未満のため中止':S.cash+income<cost?'参加費を含めても資金不足のため中止':''};
+}
+function eventMoney(n){return (n>0?'＋':'')+cashText(n)}
+function eventResult(r,preview=false){
+ if(!r)return '';
+ if(!r.title)return `<div class="tip">${r.reason}</div>`;
+ const fill=Math.round(100*r.players/r.cap);
+ return `<div class="arenaResult">
+ <div class="arenaLine"><b>${r.title}</b><strong>${r.players} / ${r.cap}人</strong></div>
+ <div class="arenaBar"><i style="width:${fill}%"></i></div>
+ <div class="arenaLine sub"><span>参加希望 ${r.requests}人　${r.requests>r.cap?'満席・定員超過 '+(r.requests-r.cap)+'人':'空席 '+(r.cap-r.players)}</span><span>${preview?'見込み':'実績'}</span></div>
+ <p>景品　${r.reward}</p>
+ <div class="arenaLine"><span>参加費収入（1人 ${cashText(r.fee)}）</span><b>${cashText(r.income)}</b></div>
+ <div class="arenaLine"><span>景品代 ／ 運営費</span><span>${cashText(r.awards)} ／ ${cashText(r.ops)}</span></div>
+ <div class="arenaLine"><b>${preview?'予想収支':'大会収支'}</b><strong class="${col(r.net)}">${eventMoney(r.net)}</strong></div>
+ ${r.reason?`<p class="bad">${r.reason}。中止時の入出金はありません。</p>`:''}</div>`;
+}
+function eventSummary(){
+ const d=eventPlan(),r=eventForecast(d);
+ const when=S.t%4?'来年の年初':'今年の年初';
+ const note=!S.duel?'店舗・投資でデュエルスペースを解禁':!r.cap?'店内に対戦卓を設置してください':r.title?`${r.title}　${r.players}/${r.cap}人見込　${d.fee?cashText(d.fee):'無料'}${r.reason?' ・ 中止見込':''}`:r.reason;
+ return `<div class="arenaSummary"><div><b>店舗大会 ・ ${when}</b><div class="sub">${note}</div></div><button ${S.over?'disabled':''} onclick="openTournament()">大会設定</button></div>`;
+}
+function openTournament(){
+ if(S.over)return;
+ eventDraft=eventPlan();
+ const d=eventDraft,games=eventGames();
+ const options=[['none','開催しない'],['auto','おまかせ（人気順）'],...games.map(x=>[String(x.id),x.name+' ・ '+x.genre+' ・ 人気'+Math.round(x.pop)])];
+ if(!options.some(([id])=>id===d.game))options.push([d.game,'販売終了 ・ 選び直してください']);
+ openM(`<div id="tourney"><div class="floorHead"><h2>店舗大会</h2><button onclick="eventDraft=null;closeM()">戻る</button></div>
+ <p class="sub">毎年の年初に1回開催。次回は${season()+(S.t%4?2:1)}年目。変更するまで同じ設定を使います。</p>
+ <label>開催タイトル<select id="tourGame" onchange="refreshTournament()">${options.map(([id,name])=>`<option value="${id}" ${id===d.game?'selected':''}>${name}</option>`).join('')}</select></label>
+ <div id="tourTerms"><label>参加費（1人・円）<input type="number" min="0" max="10000" step="1" inputmode="numeric" id="tourFee" value="${d.fee}" oninput="refreshTournament()"></label>
+ <div class="arenaFees">${[0,300,500,1000,1500].map(v=>`<button onclick="$('tourFee').value=${v};refreshTournament()">${v?cashText(v):'無料'}</button>`).join('')}</div>
+ <label>景品<select id="tourPrize" onchange="$('tourQty').value=1;refreshTournament()">${eventPrizes.map((p,i)=>`<option value="${i}" ${i===d.prize?'selected':''}>${p.name}${i?' ・ 単価 '+cashText(p.unit):''}</option>`).join('')}</select></label>
+ <label id="tourUnits"><span id="tourUnitName"></span><select id="tourQty" onchange="refreshTournament()">${[1,2,3,4,5].map(i=>`<option ${d.count===i?'selected':''}>${i}</option>`).join('')}</select></label></div>
+ <div id="tourForecast" aria-live="polite"></div>
+ <p class="sub">参加希望は人気・評判・参加費・景品・イベント広告で変動します。景品は別途仕入れます。開催時に座席数と仕入れ後の資金で再計算します。</p>
+ <button class="pri" id="tourSave" onclick="saveTournament()">大会設定を保存</button></div>`);
+ refreshTournament();
+}
+function refreshTournament(){
+ const game=$('tourGame').value,fee=game==='none'?eventDraft.fee:Number($('tourFee').value),prize=+$('tourPrize').value,count=+$('tourQty').value;
+ $('tourTerms').hidden=game==='none';$('tourUnits').hidden=!prize;
+ $('tourUnitName').textContent=['','1人あたりのパック数','1人あたりの個数','優勝賞品の箱数','入賞者数（参加者数まで）'][prize];
+ const invalid=game!=='none'&&(!$('tourFee').value||!Number.isInteger(fee)||fee<0||fee>10000);
+ $('tourSave').disabled=invalid;
+ if(invalid){$('tourForecast').innerHTML='<p class="bad">参加費は0〜10,000円の整数で入力してください。</p>';return false}
+ eventDraft={game,fee,prize,count};
+ $('tourForecast').innerHTML=eventResult(eventForecast(eventDraft),true);
+ return true;
+}
+function saveTournament(){
+ if(S.over||!eventDraft||!refreshTournament())return;
+ S.eventPlan={...eventDraft};eventDraft=null;save();closeM();render();
+}
+function runTournament(){
+ const plan=eventPlan();
+ if(plan.game==='none'||!S.duel||S.lastTournament?.t===S.t)return null;
+ const r=eventForecast(plan);
+ if(r.reason){
+  addNews('【大会中止】'+(r.title?'『'+r.title+'』':'')+r.reason+'。費用は発生しません。','bad');
+  return {t:S.t,reason:r.reason,title:r.title,cancelled:true};
+ }
+ const x=T(r.gameId),scale=clamp(Math.sqrt(r.players/8),.5,1.8);
+ x.shock+=8*(r.judge?1.5:1)*scale;x.tour=4;x.loyal++;
+ repAdd((r.rate?1:0)+(r.players>=8?2:1));
+ addNews(`【店舗大会】『${x.name}』参加 ${r.players}/${r.cap}人。景品は${r.reward}。収支 ${eventMoney(r.net)}。`,'good');
+ return {...r,t:S.t};
+}
+function tournamentReport(r){
+ if(!r)return '';
+ return r.cancelled?`<p class="tip">店舗大会中止　${r.reason}（費用なし）</p>`:`<details class="arenaHistory"><summary>店舗大会　${r.players}/${r.cap}人　${eventMoney(r.net)}</summary>${eventResult(r)}</details>`;
+}
+
+
 /* ================= 年ごとの目標 ================= */
 // t:目標の文（b は設定時の基準値）/ ok:達成判定（y は直近1年の実績）
 const MIS={
@@ -3756,12 +3872,7 @@ function vAlbum(){
 }
 function yearPanel(){
  let h=`<div class="mission"><b>今年の目標　</b>${misText()}`;
- if(S.duel&&!duelLevel())h+='<p class="sub">対戦卓が未配置です。店内に対戦卓を置くと大会を再開できます。</p>';
- if(duelLevel()){
-  const l=S.titles.filter(x=>x.status==='active'&&x.pop>=5).sort((a,b)=>b.pop-a.pop).slice(0,8),cur=S.easy&&S.tourAuto!==false?'auto':(S.tourId??'none');
-  h+=`<div style="margin-top:6px"><b>🏆 今年の店舗大会：</b><select onchange="setTour(this.value)">${S.easy?`<option value="auto" ${cur==='auto'?'selected':''}>店員におまかせ</option>`:''}<option value="none" ${cur==='none'?'selected':''}>開かない</option>${l.map(x=>`<option value="${x.id}" ${cur==x.id?'selected':''}>${x.name}（人気 ${Math.round(x.pop)}）</option>`).join('')}</select>
-  <span class="sub">定員 ${roomStats().seats}人 ・ 開催費 ${yen(man(30)*S.duel)} ・ 人気と評判アップ</span></div>`;
- }
+ h+=eventSummary();
  return tradeLink()+starPanel()+h+'</div>';
 }
 /* ================= 用語のミニ解説（カーソルを合わせると、いまの店の数字で説明） ================= */
@@ -3845,7 +3956,7 @@ function applyEasy(){
  if(c>budget){const f=budget/c;S.titles.forEach(x=>x.order=Math.floor(x.order*f/10)*10);S.scaled=true}
 }
 function creditRoom(){return Math.max(0,loanLimit()-S.loan)}
-function fixedCost(){const p=S.pl;return payroll()+(p?p.other:15*MAN)+S.ad+(shopRent(LV[S.lv])+160*S.branches)*MAN*S.infl}
+function fixedCost(){const p=S.pl;return payroll()+(p?p.other-(p.eventCost||0):15*MAN)+S.ad+(shopRent(LV[S.lv])+160*S.branches)*MAN*S.infl}
 function taxDue(){return Math.max(0,S.yearPL-S.lossCarry)*0.3+Math.max(0,S.yearPL)*divRate()}
 // かんたんモードの資金繰り：仕入れに足りない分を借り、余裕ができたら返す
 function autoFinance(){
@@ -4088,9 +4199,9 @@ function vInvest(){
 function plTable(p){
  const row=(n,v,c='')=>`<tr class="${c}"><td>${n}</td><td class="r ${c&&v<0?'bad':''}">${yen(v)}</td></tr>`;
  return `<table class="pl" style="max-width:420px">${row(term('rev','売上高',p),p.rev)}
- <tr><td class="sub" colspan="2">　店舗 ${yen(p.store)}／通販 ${yen(p.online)}／海外 ${yen(p.os)}／シングル ${yen(p.singles)}${p.liq?`／処分損益 ${yen(p.liq)}`:''}</td></tr>
+ <tr><td class="sub" colspan="2">　店舗 ${yen(p.store)}／通販 ${yen(p.online)}／海外 ${yen(p.os)}／シングル ${yen(p.singles)}${p.entryFees?"／大会参加費 "+cashText(p.entryFees):""}${p.liq?`／処分損益 ${yen(p.liq)}`:''}</td></tr>
  ${row(term('cogs','売上原価',p),-p.cogs)}${row(term('gross','粗利益',p)+'（粗利率 '+(p.rev?Math.round(p.gross/p.rev*100):0)+'%）',p.gross,'tot')}
- ${row('人件費（店長含む）',-p.wage)}${row('店舗家賃',-p.rent)}${row('広告費',-p.ad)}${row('その他経費',-p.other+(p.coaching||0))}${p.coaching?row('店員育成費',-p.coaching):''}${p.relocation?row('移転費・旧物件の売却損',-p.relocation):''}${p.trouble?row('トラブル対応費',-p.trouble):''}${row(term('dep','減価償却費',p),-p.dep)}${row(term('op','営業利益',p),p.op,'tot')}
+ ${row('人件費（店長含む）',-p.wage)}${row('店舗家賃',-p.rent)}${row('広告費',-p.ad)}${row('その他経費',-p.other+(p.coaching||0)+(p.eventCost||0))}${p.eventCost?row('大会景品・運営費',-p.eventCost):''}${p.coaching?row('店員育成費',-p.coaching):''}${p.relocation?row('移転費・旧物件の売却損',-p.relocation):''}${p.trouble?row('トラブル対応費',-p.trouble):''}${row(term('dep','減価償却費',p),-p.dep)}${row(term('op','営業利益',p),p.op,'tot')}
  ${row('支払利息',-p.interest)}${row(term('ord','経常利益',p),p.ord,'tot')}${p.tax?row(p.div?'法人税＋投資家への配当':'法人税（年1回・利益の30%）',-p.tax):''}${row(term('netp','純利益',p),p.net,'tot')}</table>`}
 function tips(p){
  p=S.pl;const t=[],inv=invValue(); // 助言は常に直近3か月の数字で判断する
@@ -4109,7 +4220,7 @@ function tips(p){
 function vReport(){
  if(!S.pl)return chapter(5,'決算書',S.shop)+'<div class="sub">最初の四半期を終えると決算が表示されます。</div>';
  const p=S.pl,H=S.hist;
- let h=chapter(5,'決算書',S.shop)+valueStrip(S.ypl||p)+closingFunds(S.ypl||p)+homeReport(S.ypl||p)+newsDigest((S.ypl||p).news||[],true)+cardReport(S.ypl)+`<h2>直近の四半期決算（${Math.floor(p.t/4)+1}年目 ${QL[p.t%4]}）</h2><div style="display:flex;gap:20px;flex-wrap:wrap"><div>${plTable(p)}</div>
+ let h=chapter(5,'決算書',S.shop)+valueStrip(S.ypl||p)+closingFunds(S.ypl||p)+homeReport(S.ypl||p)+newsDigest((S.ypl||p).news||[],true)+tournamentReport(S.lastTournament)+cardReport(S.ypl)+`<h2>直近の四半期決算（${Math.floor(p.t/4)+1}年目 ${QL[p.t%4]}）</h2><div style="display:flex;gap:20px;flex-wrap:wrap"><div>${plTable(p)}</div>
  <div style="flex:1;min-width:260px"><div class="kv"><div>販売数</div><div>${p.boxes.toLocaleString()}箱</div><div>欠品なし率</div><div>${Math.round(p.fill*100)}%</div><div>シェア</div><div>${Math.round(p.share*100)}%</div>
  <div>在庫評価額</div><div>${yen(invValue())}</div><div>設備の資産価値</div><div>${yen(S.asset)}</div><div>累計純利益</div><div>${yen(S.cumProfit)}</div><div>今年度の利益</div><div>${yen(S.yearPL)}</div></div>
  ${tips(p).map(s=>`<div class="tip">💡 ${s}</div>`).join('')}</div></div>
@@ -4120,7 +4231,7 @@ function vReport(){
  return h;
 }
 
-function vHelp(){return `<h2>店員の採用と育成</h2><p>「仕入れ・販売」で店員の顔を選ぶと採用と育成ができます。一般店員は必要人数に含まれ、名物スタッフは別枠です。かんたんモードは不足時に自動採用します。制服支給、衛生指導、接客研修の費用は3か月ごとに計上されます。</p><h2>店長の家計</h2><p>「仕入れ・販売」で月給や生活費を設定できます。店長はスタッフの1人目で、給料は人件費に含まれます。家賃と生活必需費を払い、洗濯・散髪、服・靴の順で予算を使います。未払いは翌月の給料から精算。個人の貯金は店の純資産に含みません。</p><h2>資金メーター</h2><p>現金は開店時または直近決算からの変化です。決算直後はその期間の増減を表示します。銀行借入は借入枠の使用率です。メーターを押すと、借入と返済を除いた現金の増減も確認できます。</p><h2>物件と銀行</h2><p>開業時と「店内」の移転画面で、立地・面積・階・内装を選べます。銀行融資には3か月ごとに利息がかかります。移転時は旧物件の残存簿価の半分が戻り、残りと引越費用を次の決算に計上します。既存のお客様は受付時の条件を維持します。</p><h2>店内と広告</h2><p>「内装を変える」で壁紙・ケース・照明・マットを試せます。統一感のある内装は評判を高め、新しいケースはシングルの販売確率を1.08倍にします。</p><p>棚を選んで商品を決めます。左のケースはシングル、中央平台はパック向きです。青い札で買取広告とイベント告知を各1枚掲示できます。入口なら買取客が増え、テーブルならイベントの集客に有利です。</p><h2>買取カウンター</h2><p>毎ターン、発売中のカードを持ったお客さまが来店します。カードの表裏を2倍に拡大し、状態を選びます。査定相場はあなたの判定が基準です。希望額の割合も判定に連動します。取引後に本当の状態が分かり、売値に反映されます。状態別の在庫を見て、1枚あたりの買取価格を提示しましょう。交渉は2回まで。成立すると現金が減り、買取額が在庫原価になります。同じカードの売値と取り置き設定は引き継ぎます。未対応のお客さまは次のターンに入れ替わります。</p><h2>店長の楽しみ</h2><p>新作を発注して進むと、発売日に箱とシングルの値付けができます。箱の売値は初回3か月だけ定価の50〜300%で設定できます。開封した1箱は販売用カード5枚に変わります。「開封・値付け」では手持ちの箱の開封や売れ残りの値下げもできます。相場は3か月ごとに動き、手動で付けた価格はそのまま残ります。売れ残りは原価で資産に含まれます。</p><p>「街」の地図で「対戦卓」を選ぶと年に1人と練習でき、「ライバル店」では年に1回、店長と交渉できます。「自分の店」では街の流行を確認できます。「自社開発」で企画した作品は1年後に仕入れ画面に登場します。60歳で引退すると、次の開業時に経営ノウハウを1つ選べます。カードや店の経営状況は新しくなります。</p><h2>看板タイトルと記念カード</h2><p>年初に1本選ぶと店頭需要が1年間20%増えます。最初の3か月を進めると変更できません。発注は別途必要です。通販と海外の販売は対象外です。目標は年初の店舗規模やシェアで変わり、新作は低めです。達成で評判が新作は4、発売中なら2上がります。未達による追加のペナルティはありません。</p><h2>このゲームについて</h2>
+function vHelp(){return `<h2>店舗大会</h2><p>対戦卓を置き、デュエルスペースに投資すると年初に大会が開催できます。仕入れ画面か店内の「大会設定」で参加費、景品、開催タイトルを選択。座席数が定員です。2人未満や資金不足なら無料で中止します。</p><h2>店員の採用と育成</h2><p>「仕入れ・販売」で店員の顔を選ぶと採用と育成ができます。一般店員は必要人数に含まれ、名物スタッフは別枠です。かんたんモードは不足時に自動採用します。制服支給、衛生指導、接客研修の費用は3か月ごとに計上されます。</p><h2>店長の家計</h2><p>「仕入れ・販売」で月給や生活費を設定できます。店長はスタッフの1人目で、給料は人件費に含まれます。家賃と生活必需費を払い、洗濯・散髪、服・靴の順で予算を使います。未払いは翌月の給料から精算。個人の貯金は店の純資産に含みません。</p><h2>資金メーター</h2><p>現金は開店時または直近決算からの変化です。決算直後はその期間の増減を表示します。銀行借入は借入枠の使用率です。メーターを押すと、借入と返済を除いた現金の増減も確認できます。</p><h2>物件と銀行</h2><p>開業時と「店内」の移転画面で、立地・面積・階・内装を選べます。銀行融資には3か月ごとに利息がかかります。移転時は旧物件の残存簿価の半分が戻り、残りと引越費用を次の決算に計上します。既存のお客様は受付時の条件を維持します。</p><h2>店内と広告</h2><p>「内装を変える」で壁紙・ケース・照明・マットを試せます。統一感のある内装は評判を高め、新しいケースはシングルの販売確率を1.08倍にします。</p><p>棚を選んで商品を決めます。左のケースはシングル、中央平台はパック向きです。青い札で買取広告とイベント告知を各1枚掲示できます。入口なら買取客が増え、テーブルならイベントの集客に有利です。</p><h2>買取カウンター</h2><p>毎ターン、発売中のカードを持ったお客さまが来店します。カードの表裏を2倍に拡大し、状態を選びます。査定相場はあなたの判定が基準です。希望額の割合も判定に連動します。取引後に本当の状態が分かり、売値に反映されます。状態別の在庫を見て、1枚あたりの買取価格を提示しましょう。交渉は2回まで。成立すると現金が減り、買取額が在庫原価になります。同じカードの売値と取り置き設定は引き継ぎます。未対応のお客さまは次のターンに入れ替わります。</p><h2>店長の楽しみ</h2><p>新作を発注して進むと、発売日に箱とシングルの値付けができます。箱の売値は初回3か月だけ定価の50〜300%で設定できます。開封した1箱は販売用カード5枚に変わります。「開封・値付け」では手持ちの箱の開封や売れ残りの値下げもできます。相場は3か月ごとに動き、手動で付けた価格はそのまま残ります。売れ残りは原価で資産に含まれます。</p><p>「街」の地図で「対戦卓」を選ぶと年に1人と練習でき、「ライバル店」では年に1回、店長と交渉できます。「自分の店」では街の流行を確認できます。「自社開発」で企画した作品は1年後に仕入れ画面に登場します。60歳で引退すると、次の開業時に経営ノウハウを1つ選べます。カードや店の経営状況は新しくなります。</p><h2>看板タイトルと記念カード</h2><p>年初に1本選ぶと店頭需要が1年間20%増えます。最初の3か月を進めると変更できません。発注は別途必要です。通販と海外の販売は対象外です。目標は年初の店舗規模やシェアで変わり、新作は低めです。達成で評判が新作は4、発売中なら2上がります。未達による追加のペナルティはありません。</p><h2>このゲームについて</h2>
 <p>あなたはカードショップの店長です。<b>40年（160四半期）</b>経営して、最終的な<b>純資産</b>（現金＋在庫＋設備−借金）を競います。</p>
 <h2>操作モード</h2>
 <p>画面右上のボタンで切り替えられます。<b>かんたんモード</b>は仕入れ量を4段階から選ぶだけで、値段付け・スタッフ採用・海外販売は店員が自動でやってくれます。<b>くわしいモード</b>は発注数や販売価格をすべて自分で決められます。</p>
@@ -4173,7 +4284,7 @@ function detail(id){const x=T(id);
 function showReport(){const p=S.ypl||S.pl;
  openM(`${chapter(5,`${Math.floor(p.t/4)+1}年目${(S.step||4)>=4?'':(S.step===2?(p.t%4<2?' 前半':' 後半'):' '+QL[p.t%4])}の決算`,S.shop)}${valueStrip(p)}${closingFunds(p)}${homeReport(p)}${newsDigest(p.news||[],true)}
  ${starResult(p.starResult)}${S.feature?`<div class="spot">★ ${S.feature.name}　看板タイトルの途中経過${progressStar(S.feature)}</div>`:""}
- ${cardReport(p)}${salesLeaders(p)}${S.easy?'<details><summary>収支の内訳</summary>'+easyReport(p)+'</details>':plTable(p)}<details><summary>経営のヒント</summary>
+ ${tournamentReport(p.tournament)}${cardReport(p)}${salesLeaders(p)}${S.easy?'<details><summary>収支の内訳</summary>'+easyReport(p)+'</details>':plTable(p)}<details><summary>経営のヒント</summary>
 
  <div style="margin-top:6px">欠品なし率 ${Math.round(p.fill*100)}%　シェア ${Math.round(p.share*100)}%　評判 ${Math.round(S.rep)}</div>
  ${tips(p).map(s=>`<div class="tip">💡 ${s}</div>`).join('')}</details>
